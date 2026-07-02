@@ -1,0 +1,43 @@
+# ============================================================================
+# Configuration de la base de données pour BookClub Manager
+# ============================================================================
+# Ce fichier définit les paramètres de connexion pour chaque environnement:
+# - Développement: SQLite (facile à configurer localement, pas de serveur requis)
+# - Production: SQLite (pour déploiement simple) ou PostgreSQL (recommandé pour scale)
+# - Test: SQLite (isolation des tests)
+# ============================================================================
+
+# ============================================================================
+# Environnement de développement
+# ============================================================================
+development:
+  adapter: sqlite3              # Adaptateur SQLite pour base de données légère
+  database: db/development.sqlite3  # Fichier de base de données locale
+  pool: 5                      # Nombre maximum de connexions simultanées
+  timeout: 5000                # Délai d'attente en millisecondes avant timeout
+
+# ============================================================================
+# Environnement de production
+# ============================================================================
+# Pour la production, il est recommandé d'utiliser PostgreSQL:
+# adapter: postgresql
+# database: bookclub_production
+# username: votre_utilisateur
+# password: votre_mot_de_passe
+# host: localhost
+# port: 5432
+# ============================================================================
+production:
+  adapter: sqlite3              # Adaptateur SQLite (peut être remplacé par PostgreSQL)
+  database: db/production.sqlite3  # Fichier de base de données en production
+  pool: 5                      # Nombre maximum de connexions simultanées
+  timeout: 5000                # Délai d'attente en millisecondes avant timeout
+
+# ============================================================================
+# Environnement de test
+# ============================================================================
+test:
+  adapter: sqlite3              # Adaptateur SQLite pour tests
+  database: db/test.sqlite3     # Fichier de base de données isolé pour tests
+  pool: 5                      # Nombre maximum de connexions simultanées
+  timeout: 5000                # Délai d'attente en millisecondes avant timeout

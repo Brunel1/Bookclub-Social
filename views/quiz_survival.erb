@@ -1,0 +1,44 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">🎯 Mode Survie</h1>
+    <div style="font-size: 24px; font-weight: bold; color: #667eea;">
+      Série: <%= session[:survival_streak] || 0 %> 🔥
+    </div>
+  </div>
+  
+  <% if @success %>
+    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+      <%= @success %>
+    </div>
+  <% end %>
+  
+  <% if @question %>
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px;">
+      <h2 style="margin: 0 0 20px 0; font-size: 24px;"><%= @question.question %></h2>
+    </div>
+    
+    <form action="/quiz/survival" method="post">
+      <input type="hidden" name="question_id" value="<%= @question.id %>">
+      
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="submit" name="answer" value="<%= @question.option_a %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          A. <%= @question.option_a %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_b %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          B. <%= @question.option_b %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_c %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          C. <%= @question.option_c %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_d %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          D. <%= @question.option_d %>
+        </button>
+      </div>
+    </form>
+  <% end %>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/quiz" class="btn btn-secondary">Retour aux quiz</a>
+    <a href="/quiz/survival/reset" class="btn btn-secondary" style="margin-left: 10px;">Réinitialiser</a>
+  </div>
+</div>

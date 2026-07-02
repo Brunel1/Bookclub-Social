@@ -1,0 +1,48 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <a href="/messages" class="btn btn-secondary">← Retour</a>
+      <div>
+        <h1 style="margin: 0;">💬 Conversation avec <%= @other_user.username %></h1>
+        <p style="color: #666; margin: 5px 0 0 0;">Niveau <%= @other_user.level %> - <%= @other_user.level_title %></p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Zone de messages -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; max-height: 500px; overflow-y: auto;">
+    <% if @messages.any? %>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <% @messages.each do |message| %>
+          <div style="display: flex; <%= message.sender_id == current_user.id ? 'justify-content: flex-end;' : 'justify-content: flex-start;' %>">
+            <div style="max-width: 70%; padding: 15px; border-radius: 10px; <%= message.sender_id == current_user.id ? 'background: #667eea; color: white;' : 'background: white; border: 1px solid #ddd;' %>">
+              <p style="margin: 0;"><%= message.content %></p>
+              <p style="font-size: 12px; margin: 5px 0 0 0; opacity: 0.7;">
+                <%= message.created_at.strftime('%H:%M') %>
+                <% if message.sender_id == current_user.id %>
+                  <% if message.read_at %>
+                    ✓ Lu
+                  <% else %>
+                    ✓ Envoyé
+                  <% end %>
+                <% end %>
+              </p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div style="text-align: center; padding: 40px;">
+        <p style="color: #666;">Aucun message. Commencez la conversation!</p>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Formulaire d'envoi de message -->
+  <form action="/messages/<%= @other_user.id %>" method="post">
+    <div class="form-group">
+      <textarea id="content" name="content" rows="3" required placeholder="Écrivez votre message..." style="resize: none;"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Envoyer</button>
+  </form>
+</div>

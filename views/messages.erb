@@ -1,0 +1,70 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">💬 Mes Messages</h1>
+  
+  <% if @conversations.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @conversations.each do |user| %>
+        <%
+          # Récupérer le dernier message avec cet utilisateur
+          last_message = Message.where(
+            "(sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)",
+            current_user.id, user.id, user.id, current_user.id
+          ).order(created_at: :desc).first
+          
+          # Compter les messages non lus
+          unread_count = Message.where(sender: user, recipient: current_user, read_at: nil).count
+        %>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="window.location.href='/messages/<%= user.id %>'">
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div style="width: 50px; height: 50px; background: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+              👤
+            </div>
+            <div>
+              <h4 style="margin: 0;"><%= user.username %></h4>
+              <p style="color: #666; font-size: 14px; margin: 5px 0;">
+                <% if last_message %>
+                  <%= last_message.sender_id == current_user.id ? 'Vous: ' : "#{user.username}: " %>
+                  <%= last_message.content[0..50] %><%= last_message.content.length > 50 ? '...' : '' %>
+                <% else %>
+                  Aucun message
+                <% end %>
+              </p>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <% if unread_count > 0 %>
+              <span style="background: #dc3545; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;"><%= unread_count %></span>
+            <% end %>
+            <p style="color: #666; font-size: 12px; margin: 5px 0 0 0;">
+              <% if last_message %>
+                <%= time_ago_in_words(last_message.created_at) %>
+              <% end %>
+            </p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666; margin-bottom: 20px;">Vous n'avez pas encore de conversations.</p>
+      <a href="/friends" class="btn btn-primary">Ajoutez des amis pour commencer à discuter</a>
+    </div>
+  <% end %>
+</div>
+
+<% 
+# Helper method pour afficher le temps relatif
+def time_ago_in_words(time)
+  seconds = Time.now - time
+  if seconds < 60
+    "À l'instant"
+  elsif seconds < 3600
+    "Il y a #{(seconds / 60).to_i} min"
+  elsif seconds < 86400
+    "Il y a #{(seconds / 3600).to_i} h"
+  else
+    "Il y a #{(seconds / 86400).to_i} j"
+  end
+end
+%>

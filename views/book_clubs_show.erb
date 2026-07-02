@@ -1,0 +1,111 @@
+<div class="card">
+  <h1 style="margin-bottom: 10px;"><%= @book_club.name %></h1>
+  <p style="color: #666; margin-bottom: 20px;"><%= @book_club.description %></p>
+  
+  <div style="margin: 20px 0;">
+    <span class="badge">👥 <%= @members.count %> membres</span>
+    <span class="badge">📚 <%= @readings.count %> lectures</span>
+    <span class="badge">👤 Créé par <%= @book_club.creator.username %></span>
+  </div>
+  
+  <% if logged_in? %>
+    <% unless @book_club.members.exists?(current_user.id) %>
+      <form action="/book_clubs/<%= @book_club.id %>/join" method="post" style="margin-top: 20px;">
+        <button type="submit" class="btn btn-primary">Rejoindre ce club</button>
+      </form>
+    <% else %>
+      <p style="margin-top: 20px; color: #28a745;">✓ Vous êtes membre de ce club</p>
+    <% end %>
+  <% else %>
+    <a href="/login" class="btn btn-primary" style="margin-top: 20px;">Connectez-vous pour rejoindre</a>
+  <% end %>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom: 20px;">Membres du club</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+    <% @members.each do |membership| %>
+      <div style="padding: 15px; background: #f8f9fa; border-radius: 10px; flex: 1; min-width: 200px;">
+        <div style="font-weight: bold;"><%= membership.user.username %></div>
+        <div style="font-size: 14px; color: #666;"><%= membership.user.email %></div>
+        <span class="badge" style="margin-top: 10px;"><%= membership.role %></span>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom: 20px;">Lectures du club</h2>
+  <% if @readings.any? %>
+    <div class="grid">
+      <% @readings.each do |reading| %>
+        <div class="book-card">
+          <div class="book-title"><%= reading.book.title %></div>
+          <div class="book-author"><%= reading.book.author %></div>
+          <p style="margin: 10px 0;">Statut: <strong><%= reading.status %></strong></p>
+          <% if reading.start_date %>
+            <p style="font-size: 14px;">Début: <%= reading.start_date %></p>
+          <% end %>
+          <% if reading.end_date %>
+            <p style="font-size: 14px;">Fin: <%= reading.end_date %></p>
+          <% end %>
+          <span class="badge" style="background: <%= reading.status == 'completed' ? '#28a745' : reading.status == 'active' ? '#ffc107' : '#6c757d' %>;"><%= reading.status %></span>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="color: #666;">Aucune lecture en cours pour ce club.</p>
+  <% end %>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0;">Événements du club</h2>
+    <% if logged_in? && @book_club.members.exists?(current_user.id) %>
+      <a href="/book_clubs/<%= @book_club.id %>/events/new" class="btn btn-primary" style="padding: 5px 15px; font-size: 14px;">+ Créer un événement</a>
+    <% end %>
+  </div>
+  
+  <% if @book_club.club_events.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @book_club.club_events.order(event_date: :asc).each do |event| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0;"><%= event.title %></h3>
+              <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
+                📅 <%= event.event_date.strftime('%d/%m/%Y %H:%M') %>
+                <% if event.location %>
+                  • 📍 <%= event.location %>
+                <% end %>
+              </p>
+            </div>
+            <span class="badge" style="background: #764ba2;"><%= event.participants.count %>/<%= event.max_participants || '∞' %></span>
+          </div>
+          
+          <% if event.description %>
+            <p style="color: #666; margin-bottom: 10px;"><%= event.description %></p>
+          <% end %>
+          
+          <% if logged_in? %>
+            <% participant = event.participants.find_by(id: current_user.id) %>
+            <% if participant %>
+              <form method="POST" action="/club_events/<%= event.id %>/leave" style="margin-top: 10px;">
+                <button type="submit" class="btn btn-secondary" style="padding: 5px 15px; font-size: 14px;">Se désinscrire</button>
+              </form>
+            <% elsif event.max_participants && event.participants.count >= event.max_participants %>
+              <button class="btn btn-secondary" disabled style="padding: 5px 15px; font-size: 14px; opacity: 0.5;">Complet</button>
+            <% else %>
+              <form method="POST" action="/club_events/<%= event.id %>/participate" style="margin-top: 10px;">
+                <button type="submit" class="btn btn-primary" style="padding: 5px 15px; font-size: 14px;">Participer</button>
+              </form>
+            <% end %>
+            <a href="/club_events/<%= event.id %>/add_to_calendar" class="btn btn-secondary" style="padding: 5px 15px; font-size: 14px; margin-top: 5px; display: inline-block;">📅 Ajouter au calendrier</a>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="color: #666;">Aucun événement prévu pour ce club.</p>
+  <% end %>
+</div>

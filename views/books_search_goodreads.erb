@@ -1,0 +1,17 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">📚 Recherche Goodreads</h1>
+  
+  <form action="/books/search/goodreads" method="post">
+    <div class="form-group">
+      <label for="query">Titre, auteur ou ISBN</label>
+      <input type="text" id="query" name="query" required placeholder="Entrez votre recherche...">
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Rechercher</button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/books/search" class="btn btn-secondary">Recherche Google Books</a>
+    <a href="/books" class="btn btn-secondary" style="margin-left: 10px;">Retour aux livres</a>
+  </div>
+</div>

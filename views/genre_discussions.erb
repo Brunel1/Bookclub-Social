@@ -1,0 +1,37 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">💬 Discussions par Genre</h1>
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <p style="color: #666; margin: 0;">Rejoignez des discussions sur vos genres littéraires préférés!</p>
+    <a href="/genre_discussions/new" class="btn btn-primary">+ Créer une discussion</a>
+  </div>
+  
+  <% if @genre_discussions.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @genre_discussions.each do |discussion| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0;"><%= discussion.name %></h3>
+              <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
+                <%= discussion.genre.capitalize %> • Par <%= discussion.creator.username %>
+              </p>
+            </div>
+            <span class="badge" style="background: #764ba2;"><%= discussion.genre_discussion_messages.count %> messages</span>
+          </div>
+          
+          <% if discussion.description %>
+            <p style="color: #666; margin-bottom: 10px;"><%= discussion.description %></p>
+          <% end %>
+          
+          <a href="/genre_discussions/<%= discussion.id %>" class="btn btn-secondary" style="padding: 5px 15px; font-size: 14px;">Voir la discussion</a>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666; margin-bottom: 20px;">Aucune discussion disponible.</p>
+      <a href="/genre_discussions/new" class="btn btn-primary">Créez la première discussion!</a>
+    </div>
+  <% end %>
+</div>

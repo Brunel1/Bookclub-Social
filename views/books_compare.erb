@@ -1,0 +1,70 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px; text-align: center;">📊 Comparaison de Livres</h1>
+  
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+    <!-- Livre 1 -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px;">
+      <h2 style="margin: 0 0 15px 0;"><%= @book1.title %></h2>
+      <p style="margin: 5px 0; font-size: 18px;"><%= @book1.author %></p>
+      <div style="margin-top: 20px;">
+        <p><strong>Genre:</strong> <%= @book1.genre %></p>
+        <p><strong>Année:</strong> <%= @book1.publication_year %></p>
+        <p><strong>Note moyenne:</strong> <%= @book1.average_rating %>/5</p>
+        <p><strong>Lecteurs:</strong> <%= @book1.user_books.count %></p>
+      </div>
+    </div>
+    
+    <!-- Livre 2 -->
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 10px;">
+      <h2 style="margin: 0 0 15px 0;"><%= @book2.title %></h2>
+      <p style="margin: 5px 0; font-size: 18px;"><%= @book2.author %></p>
+      <div style="margin-top: 20px;">
+        <p><strong>Genre:</strong> <%= @book2.genre %></p>
+        <p><strong>Année:</strong> <%= @book2.publication_year %></p>
+        <p><strong>Note moyenne:</strong> <%= @book2.average_rating %>/5</p>
+        <p><strong>Lecteurs:</strong> <%= @book2.user_books.count %></p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Comparaison -->
+  <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin-top: 30px;">
+    <h3 style="margin: 0 0 20px 0;">📈 Analyse comparative</h3>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div>
+        <h4 style="margin: 0 0 10px 0;">Même genre?</h4>
+        <p style="margin: 0; font-size: 24px;">
+          <%= @book1.genre == @book2.genre ? '✅ Oui' : '❌ Non' %>
+        </p>
+      </div>
+      
+      <div>
+        <h4 style="margin: 0 0 10px 0;">Même auteur?</h4>
+        <p style="margin: 0; font-size: 24px;">
+          <%= @book1.author == @book2.author ? '✅ Oui' : '❌ Non' %>
+        </p>
+      </div>
+      
+      <div>
+        <h4 style="margin: 0 0 10px 0;">Meilleure note</h4>
+        <p style="margin: 0; font-size: 24px;">
+          <%= @book1.average_rating > @book2.average_rating ? @book1.title : @book2.title %>
+          (<%= [@book1.average_rating, @book2.average_rating].max %>/5)
+        </p>
+      </div>
+      
+      <div>
+        <h4 style="margin: 0 0 10px 0;">Plus populaire</h4>
+        <p style="margin: 0; font-size: 24px;">
+          <%= @book1.user_books.count > @book2.user_books.count ? @book1.title : @book2.title %>
+          (<%= [@book1.user_books.count, @book2.user_books.count].max %> lecteurs)
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="/books" class="btn btn-secondary">Retour aux livres</a>
+  </div>
+</div>

@@ -1,0 +1,88 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📝 Éditer: <%= @custom_quiz.title %></h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin: 0 0 15px 0;">Informations du quiz</h3>
+    <p><strong>Titre:</strong> <%= @custom_quiz.title %></p>
+    <p><strong>Catégorie:</strong> <%= @custom_quiz.category || 'Non définie' %></p>
+    <p><strong>Difficulté:</strong> <%= @custom_quiz.difficulty %>/5</p>
+    <p><strong>Statut:</strong> <%= @custom_quiz.is_public ? 'Public' : 'Privé' %></p>
+    <p><strong>Questions:</strong> <%= @custom_quiz.custom_quiz_questions.count %></p>
+  </div>
+  
+  <h3 style="margin-bottom: 20px;">Ajouter une question</h3>
+  
+  <form action="/custom_quizzes/<%= @custom_quiz.id %>/questions" method="post">
+    <div class="form-group">
+      <label for="question">Question *</label>
+      <textarea id="question" name="question" rows="3" required placeholder="Entrez votre question..."></textarea>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+      <div class="form-group">
+        <label for="option_a">Option A *</label>
+        <input type="text" id="option_a" name="option_a" required placeholder="Première option">
+      </div>
+      <div class="form-group">
+        <label for="option_b">Option B *</label>
+        <input type="text" id="option_b" name="option_b" required placeholder="Deuxième option">
+      </div>
+      <div class="form-group">
+        <label for="option_c">Option C *</label>
+        <input type="text" id="option_c" name="option_c" required placeholder="Troisième option">
+      </div>
+      <div class="form-group">
+        <label for="option_d">Option D *</label>
+        <input type="text" id="option_d" name="option_d" required placeholder="Quatrième option">
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="correct_answer">Réponse correcte *</label>
+      <select id="correct_answer" name="correct_answer" required>
+        <option value="">Sélectionnez la bonne réponse</option>
+        <option value="option_a">Option A</option>
+        <option value="option_b">Option B</option>
+        <option value="option_c">Option C</option>
+        <option value="option_d">Option D</option>
+      </select>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Ajouter la question</button>
+  </form>
+  
+  <h3 style="margin: 30px 0 20px 0;">Questions existantes</h3>
+  
+  <% if @custom_quiz.custom_quiz_questions.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @custom_quiz.custom_quiz_questions.each_with_index do |question, index| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+          <h4 style="margin: 0 0 10px 0;">Question <%= index + 1 %></h4>
+          <p style="margin: 0 0 10px 0;"><%= question.question %></p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+            <div style="padding: 10px; background: <%= question.correct_answer == 'option_a' ? '#d4edda' : 'white' %>; border-radius: 5px;">
+              A: <%= question.option_a %> <%= question.correct_answer == 'option_a' ? '✓' : '' %>
+            </div>
+            <div style="padding: 10px; background: <%= question.correct_answer == 'option_b' ? '#d4edda' : 'white' %>; border-radius: 5px;">
+              B: <%= question.option_b %> <%= question.correct_answer == 'option_b' ? '✓' : '' %>
+            </div>
+            <div style="padding: 10px; background: <%= question.correct_answer == 'option_c' ? '#d4edda' : 'white' %>; border-radius: 5px;">
+              C: <%= question.option_c %> <%= question.correct_answer == 'option_c' ? '✓' : '' %>
+            </div>
+            <div style="padding: 10px; background: <%= question.correct_answer == 'option_d' ? '#d4edda' : 'white' %>; border-radius: 5px;">
+              D: <%= question.option_d %> <%= question.correct_answer == 'option_d' ? '✓' : '' %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666;">Aucune question ajoutée pour le moment.</p>
+    </div>
+  <% end %>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="/custom_quizzes" class="btn btn-secondary">Retour aux quiz</a>
+  </div>
+</div>

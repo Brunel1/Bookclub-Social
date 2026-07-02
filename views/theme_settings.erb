@@ -1,0 +1,114 @@
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">🎨 Paramètres de Thème</h1>
+  
+  <p style="color: #666; margin-bottom: 30px;">Choisissez votre thème préféré pour personnaliser votre expérience.</p>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+    <!-- Thème par défaut -->
+    <div class="theme-option" onclick="selectTheme('default')" style="cursor: pointer; border: 3px solid #667eea; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌈 Défaut</h3>
+      <p style="margin: 0; font-size: 14px;">Thème violet et bleu</p>
+    </div>
+    
+    <!-- Thème océan -->
+    <div class="theme-option" onclick="selectTheme('ocean')" style="cursor: pointer; border: 3px solid #0077B6; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #0077B6 0%, #00B4D8 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌊 Océan</h3>
+      <p style="margin: 0; font-size: 14px;">Thème bleu océan</p>
+    </div>
+    
+    <!-- Thème forêt -->
+    <div class="theme-option" onclick="selectTheme('forest')" style="cursor: pointer; border: 3px solid #2D6A4F; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #2D6A4F 0%, #40916C 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌲 Forêt</h3>
+      <p style="margin: 0; font-size: 14px;">Thème vert forêt</p>
+    </div>
+    
+    <!-- Thème coucher de soleil -->
+    <div class="theme-option" onclick="selectTheme('sunset')" style="cursor: pointer; border: 3px solid #F77F00; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #F77F00 0%, #FCBF49 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌅 Coucher de soleil</h3>
+      <p style="margin: 0; font-size: 14px;">Thème orange et jaune</p>
+    </div>
+    
+    <!-- Thème nuit -->
+    <div class="theme-option" onclick="selectTheme('night')" style="cursor: pointer; border: 3px solid #1a1a2e; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌙 Nuit</h3>
+      <p style="margin: 0; font-size: 14px;">Thème nuit sombre</p>
+    </div>
+    
+    <!-- Thème rose -->
+    <div class="theme-option" onclick="selectTheme('rose')" style="cursor: pointer; border: 3px solid #E91E63; border-radius: 10px; padding: 20px; background: linear-gradient(135deg, #E91E63 0%, #F48FB1 100%); color: white;">
+      <h3 style="margin: 0 0 10px 0;">🌹 Rose</h3>
+      <p style="margin: 0; font-size: 14px;">Thème rose élégant</p>
+    </div>
+  </div>
+  
+  <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+    <h3 style="margin: 0 0 15px 0;">Thème actuel</h3>
+    <p style="color: #666;">Votre thème actuel: <strong id="currentTheme">Défaut</strong></p>
+  </div>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/dashboard" class="btn btn-secondary">Retour au dashboard</a>
+  </div>
+</div>
+
+<script>
+function selectTheme(theme) {
+  localStorage.setItem('colorTheme', theme);
+  applyTheme(theme);
+  document.getElementById('currentTheme').textContent = getThemeName(theme);
+  
+  // Notification visuelle
+  showToast('Thème appliqué avec succès!', 'success');
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  
+  // Définir les variables CSS selon le thème
+  switch(theme) {
+    case 'default':
+      root.style.setProperty('--primary-color', '#667eea');
+      root.style.setProperty('--secondary-color', '#764ba2');
+      break;
+    case 'ocean':
+      root.style.setProperty('--primary-color', '#0077B6');
+      root.style.setProperty('--secondary-color', '#00B4D8');
+      break;
+    case 'forest':
+      root.style.setProperty('--primary-color', '#2D6A4F');
+      root.style.setProperty('--secondary-color', '#40916C');
+      break;
+    case 'sunset':
+      root.style.setProperty('--primary-color', '#F77F00');
+      root.style.setProperty('--secondary-color', '#FCBF49');
+      break;
+    case 'night':
+      root.style.setProperty('--primary-color', '#1a1a2e');
+      root.style.setProperty('--secondary-color', '#16213e');
+      break;
+    case 'rose':
+      root.style.setProperty('--primary-color', '#E91E63');
+      root.style.setProperty('--secondary-color', '#F48FB1');
+      break;
+  }
+}
+
+function getThemeName(theme) {
+  const names = {
+    'default': 'Défaut',
+    'ocean': 'Océan',
+    'forest': 'Forêt',
+    'sunset': 'Coucher de soleil',
+    'night': 'Nuit',
+    'rose': 'Rose'
+  };
+  return names[theme] || 'Défaut';
+}
+
+// Charger le thème sauvegardé
+document.addEventListener('DOMContentLoaded', function() {
+  const savedTheme = localStorage.getItem('colorTheme') || 'default';
+  applyTheme(savedTheme);
+  document.getElementById('currentTheme').textContent = getThemeName(savedTheme);
+});
+</script>

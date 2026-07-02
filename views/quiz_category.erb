@@ -1,0 +1,48 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">📚 Quiz: <%= @category.capitalize %></h1>
+    <a href="/quiz" class="btn btn-secondary" style="padding: 5px 15px;">Retour</a>
+  </div>
+  
+  <% if @success %>
+    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+      <%= @success %>
+    </div>
+  <% end %>
+  
+  <% if @error %>
+    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+      <%= @error %>
+    </div>
+  <% end %>
+  
+  <% if @question %>
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px;">
+      <h2 style="margin: 0 0 20px 0; font-size: 24px;"><%= @question.question %></h2>
+    </div>
+    
+    <form action="/quiz/category/<%= @category %>" method="post">
+      <input type="hidden" name="question_id" value="<%= @question.id %>">
+      
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="submit" name="answer" value="<%= @question.option_a %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          A. <%= @question.option_a %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_b %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          B. <%= @question.option_b %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_c %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          C. <%= @question.option_c %>
+        </button>
+        <button type="submit" name="answer" value="<%= @question.option_d %>" class="btn btn-secondary" style="text-align: left; padding: 15px;">
+          D. <%= @question.option_d %>
+        </button>
+      </div>
+    </form>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666;">Aucune question disponible pour cette catégorie.</p>
+      <a href="/quiz" class="btn btn-primary" style="margin-top: 20px;">Retour aux quiz</a>
+    </div>
+  <% end %>
+</div>

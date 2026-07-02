@@ -1,0 +1,82 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🎯 Objectifs de Lecture</h1>
+  
+  <!-- Formulaire de définition des objectifs -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">Définir vos objectifs</h3>
+    
+    <form method="POST" action="/reading_goals/update">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div>
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Objectif mensuel (livres)</label>
+          <input type="number" id="monthly_goal" name="monthly_goal" value="<%= current_user.monthly_reading_goal %>" min="1" max="50" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">Objectif annuel (livres)</label>
+          <input type="number" id="yearly_goal" name="yearly_goal" value="<%= current_user.yearly_reading_goal %>" min="1" max="365" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Enregistrer les objectifs</button>
+    </form>
+  </div>
+  
+  <!-- Calcul de la progression -->
+  <% 
+    current_month = Time.now.month
+    current_year = Time.now.year
+    books_this_month = current_user.user_books.where(status: 'read').where('updated_at >= ?', Time.now.beginning_of_month).count
+    books_this_year = current_user.user_books.where(status: 'read').where('updated_at >= ?', Time.now.beginning_of_year).count
+    
+    monthly_progress = (books_this_month.to_f / current_user.monthly_reading_goal * 100).round(1)
+    yearly_progress = (books_this_year.to_f / current_user.yearly_reading_goal * 100).round(1)
+  %>
+  
+  <!-- Progression mensuelle -->
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 15px;">📅 Progression mensuelle (<%= Time.now.strftime('%B %Y') %>)</h3>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+      <span><%= books_this_month %> / <%= current_user.monthly_reading_goal %> livres</span>
+      <span><%= monthly_progress %>%</span>
+    </div>
+    <div style="background: rgba(255, 255, 255, 0.3); height: 20px; border-radius: 10px; overflow: hidden;">
+      <div style="background: white; height: 100%; width: <%= [monthly_progress, 100].min %>%; transition: width 0.5s ease;"></div>
+    </div>
+  </div>
+  
+  <!-- Progression annuelle -->
+  <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 15px;">📊 Progression annuelle (<%= current_year %>)</h3>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+      <span><%= books_this_year %> / <%= current_user.yearly_reading_goal %> livres</span>
+      <span><%= yearly_progress %>%</span>
+    </div>
+    <div style="background: rgba(255, 255, 255, 0.3); height: 20px; border-radius: 10px; overflow: hidden;">
+      <div style="background: white; height: 100%; width: <%= [yearly_progress, 100].min %>%; transition: width 0.5s ease;"></div>
+    </div>
+  </div>
+  
+  <!-- Statistiques récentes -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 15px;">📈 Statistiques récentes</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;"><%= books_this_month %></div>
+        <div style="font-size: 14px; color: #666;">Ce mois</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #764ba2;"><%= books_this_year %></div>
+        <div style="font-size: 14px; color: #666;">Cette année</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #f093fb;"><%= current_user.current_streak %></div>
+        <div style="font-size: 14px; color: #666;">🔥 Streak actuel</div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

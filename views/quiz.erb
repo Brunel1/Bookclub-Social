@@ -1,0 +1,97 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🎯 Quiz de Culture Littéraire</h1>
+  
+  <!-- Sélection de difficulté -->
+  <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+    <a href="/quiz?difficulty=beginner<%= "&genre=#{@genre}" if @genre %>" class="btn <%= @difficulty == 'beginner' ? 'btn-primary' : 'btn-secondary' %>">🌱 Débutant</a>
+    <a href="/quiz?difficulty=intermediate<%= "&genre=#{@genre}" if @genre %>" class="btn <%= @difficulty == 'intermediate' ? 'btn-primary' : 'btn-secondary' %>">📚 Intermédiaire</a>
+    <a href="/quiz?difficulty=expert<%= "&genre=#{@genre}" if @genre %>" class="btn <%= @difficulty == 'expert' ? 'btn-primary' : 'btn-secondary' %>">🏆 Expert</a>
+    <a href="/quiz/survival" class="btn btn-secondary" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">🔥 Mode Survie</a>
+    <a href="/quiz/daily" class="btn btn-secondary" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border: none;">📅 Quiz Quotidien</a>
+  </div>
+  
+  <!-- Sélection de genre -->
+  <div style="margin-bottom: 20px;">
+    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Genre littéraire:</label>
+    <select onchange="window.location.href='/quiz?difficulty=<%= @difficulty %>&genre=' + this.value" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+      <option value="">Tous les genres</option>
+      <% @genres.each do |genre| %>
+        <option value="<%= genre %>" <%= @genre == genre ? 'selected' : '' %>><%= genre %></option>
+      <% end %>
+    </select>
+  </div>
+  
+  <!-- Quiz par catégorie -->
+  <div style="margin-bottom: 20px;">
+    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Quiz par catégorie:</label>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <% ['classique', 'fantasy', 'science-fiction', 'policier'].each do |category| %>
+        <a href="/quiz/category/<%= category %>" class="btn btn-secondary" style="font-size: 14px; padding: 8px 15px;">
+          <%= category.capitalize %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Score actuel -->
+  <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+    <strong>Votre score:</strong> <%= @total_score %> points (<%= @total_attempts %> quiz joués)
+    <% if @genre %>
+      <span style="margin-left: 10px; color: #666;">Genre: <%= @genre %></span>
+    <% end %>
+  </div>
+  
+  <% if params[:correct] == 'true' %>
+    <div class="success">🎉 Bonne réponse! +1 point</div>
+  <% elsif params[:correct] == 'false' %>
+    <div class="error">❌ Mauvaise réponse! Essayez encore.</div>
+  <% end %>
+  
+  <% if @quote %>
+    <div style="margin: 30px 0; padding: 30px; background: #f8f9fa; border-left: 4px solid #667eea; border-radius: 5px;">
+      <p style="font-size: 20px; font-style: italic; line-height: 1.6;">"<%= @quote.content %>"</p>
+      <p style="margin-top: 15px; color: #666;">— <%= @quote.author || @quote.book.author %></p>
+    </div>
+    
+    <h3 style="margin-bottom: 20px;">De quel livre cette citation est-elle extraite?</h3>
+    
+    <form action="/quiz/answer" method="post">
+      <input type="hidden" name="quote_id" value="<%= @quote.id %>">
+      
+      <% @options.each do |book| %>
+        <label class="quiz-option">
+          <input type="radio" name="book_id" value="<%= book.id %>" required>
+          <strong><%= book.title %></strong> — <%= book.author %>
+        </label>
+      <% end %>
+      
+      <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Valider ma réponse</button>
+    </form>
+  <% else %>
+    <p style="color: #666;">Aucune citation disponible pour le moment. Ajoutez des livres et citations pour commencer le quiz!</p>
+  <% end %>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom: 20px;">Vos statistiques de quiz</h2>
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-number"><%= current_user.quiz_attempts.count %></div>
+      <div class="stat-label">Quiz joués</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><%= current_user.quiz_attempts.sum(:score) %></div>
+      <div class="stat-label">Points totaux</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">
+        <% if current_user.quiz_attempts.count > 0 %>
+          <%= ((current_user.quiz_attempts.sum(:score).to_f / current_user.quiz_attempts.count) * 100).round(0) %>%
+        <% else %>
+          0%
+        <% end %>
+      </div>
+      <div class="stat-label">Taux de réussite</div>
+    </div>
+  </div>
+</div>

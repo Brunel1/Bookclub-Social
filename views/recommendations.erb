@@ -1,0 +1,41 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📚 Recommandations Personnalisées</h1>
+  <p style="margin-bottom: 20px; color: #666;">Basé sur vos lectures et vos notes, voici les livres qui pourraient vous plaire.</p>
+  
+  <% if @recommendations.any? %>
+    <div class="grid">
+      <% @recommendations.each do |book| %>
+        <div class="book-card">
+          <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #764ba2; color: white;">
+            📖
+          </div>
+          <div class="book-title"><%= book.title %></div>
+          <div class="book-author"><%= book.author %></div>
+          <% if book.genre %>
+            <span class="badge" style="background: #667eea;"><%= book.genre %></span>
+          <% end %>
+          <div class="rating" style="margin-top: 10px;">
+            <% book.average_rating.to_i.times do %>
+              ★
+            <% end %>
+            <% (5 - book.average_rating.to_i).times do %>
+              ☆
+            <% end %>
+            (<%= book.average_rating %>)
+          </div>
+          <a href="/books/<%= book.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir détails</a>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="font-size: 18px; color: #666; margin-bottom: 20px;">
+        Nous n'avons pas encore assez de données pour vous faire des recommandations personnalisées.
+      </p>
+      <p style="color: #666; margin-bottom: 20px;">
+        Notez plus de livres (4 étoiles ou plus) pour que nous puissions trouver des lectures qui vous plairont!
+      </p>
+      <a href="/books" class="btn btn-primary">Parcourir les livres</a>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,564 @@
+<div class="books-page">
+  <div class="books-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="title-icon">📚</span>
+        <span>Tous les livres</span>
+      </h1>
+      <p class="page-subtitle">Découvrez notre collection de livres</p>
+    </div>
+    <div class="header-actions">
+      <a href="/books/search" class="btn btn-secondary google-btn">
+        <span class="btn-icon">🔍</span>
+        <span>Google Books</span>
+      </a>
+      <a href="/books/search/goodreads" class="btn btn-secondary goodreads-btn">
+        <span class="btn-icon">📚</span>
+        <span>Goodreads</span>
+      </a>
+    </div>
+  </div>
+  
+  <div class="books-info">
+    <div class="info-badge">
+      <span class="info-icon">📖</span>
+      <span class="info-text"><%= @total_books %> livre(s) trouvé(s)</span>
+    </div>
+    <div class="info-badge">
+      <span class="info-icon">📄</span>
+      <span class="info-text">Page <%= @current_page %> sur <%= @total_pages %></span>
+    </div>
+  </div>
+  
+  <!-- Filtres -->
+  <div class="filters-section">
+    <form method="GET" action="/books" class="filters-form">
+      <div class="filter-group">
+        <label for="genre">
+          <span class="label-icon">🎭</span>
+          Genre
+        </label>
+        <select name="genre" id="genre">
+          <option value="">Tous les genres</option>
+          <% @genres.each do |genre| %>
+            <option value="<%= genre %>" <%= params[:genre] == genre ? 'selected' : '' %>><%= genre %></option>
+          <% end %>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label for="author">
+          <span class="label-icon">✍️</span>
+          Auteur
+        </label>
+        <input type="text" name="author" id="author" value="<%= params[:author] %>" placeholder="Rechercher un auteur...">
+      </div>
+      
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+          <span class="btn-icon">🔍</span>
+          <span>Filtrer</span>
+        </button>
+        <a href="/books" class="btn btn-secondary">
+          <span class="btn-icon">🔄</span>
+          <span>Réinitialiser</span>
+        </a>
+      </div>
+    </form>
+  </div>
+  
+  <div class="books-grid">
+    <% @books.each do |book| %>
+      <div class="book-card">
+        <div class="book-cover">
+          <div class="cover-placeholder">
+            <span class="cover-icon">📖</span>
+          </div>
+          <div class="cover-overlay">
+            <a href="/books/<%= book.id %>" class="btn btn-primary btn-sm">
+              <span>Voir détails</span>
+              <span class="btn-arrow">→</span>
+            </a>
+          </div>
+        </div>
+        <div class="book-content">
+          <h3 class="book-title"><%= book.title %></h3>
+          <p class="book-author">par <%= book.author %></p>
+          
+          <% if book.genre %>
+            <span class="badge genre-badge"><%= book.genre %></span>
+          <% end %>
+          
+          <div class="book-rating">
+            <div class="stars">
+              <% book.average_rating.to_i.times do %>
+                <span class="star filled">★</span>
+              <% end %>
+              <% (5 - book.average_rating.to_i).times do %>
+                <span class="star empty">☆</span>
+              <% end %>
+            </div>
+            <span class="rating-value"><%= book.average_rating %></span>
+          </div>
+          
+          <a href="/books/<%= book.id %>" class="btn btn-primary btn-full">
+            <span>Voir détails</span>
+            <span class="btn-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Pagination -->
+  <% if @total_pages > 1 %>
+    <div class="pagination">
+      <% if @current_page > 1 %>
+        <a href="/books?page=<%= @current_page - 1 %><%= params[:genre] ? "&genre=#{params[:genre]}" : '' %><%= params[:author] ? "&author=#{params[:author]}" : '' %>" class="pagination-btn prev-btn">
+          <span class="btn-icon">←</span>
+          <span>Précédent</span>
+        </a>
+      <% end %>
+      
+      <div class="pagination-numbers">
+        <% (1..@total_pages).each do |page_num| %>
+          <% if page_num == @current_page %>
+            <span class="pagination-number active"><%= page_num %></span>
+          <% else %>
+            <a href="/books?page=<%= page_num %><%= params[:genre] ? "&genre=#{params[:genre]}" : '' %><%= params[:author] ? "&author=#{params[:author]}" : '' %>" class="pagination-number"><%= page_num %></a>
+          <% end %>
+        <% end %>
+      </div>
+      
+      <% if @current_page < @total_pages %>
+        <a href="/books?page=<%= @current_page + 1 %><%= params[:genre] ? "&genre=#{params[:genre]}" : '' %><%= params[:author] ? "&author=#{params[:author]}" : '' %>" class="pagination-btn next-btn">
+          <span>Suivant</span>
+          <span class="btn-icon">→</span>
+        </a>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<style>
+.books-page {
+  padding: 40px 20px;
+}
+
+.books-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 36px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.title-icon {
+  font-size: 42px;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.page-subtitle {
+  font-size: 18px;
+  color: #666;
+  margin-bottom: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.google-btn {
+  background: #4285F4;
+  color: white;
+  border: none;
+}
+
+.goodreads-btn {
+  background: #006621;
+  color: white;
+  border: none;
+}
+
+.books-info {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.info-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 20px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.info-icon {
+  font-size: 20px;
+}
+
+.filters-section {
+  background: white;
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.filters-form {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.label-icon {
+  font-size: 18px;
+}
+
+.filter-group select,
+.filter-group input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  background: white;
+  transform: translateY(-2px);
+}
+
+.filter-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px;
+  margin-bottom: 40px;
+}
+
+.book-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  position: relative;
+}
+
+.book-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+}
+
+.book-card:hover::before {
+  transform: scaleX(1);
+}
+
+.book-cover {
+  position: relative;
+  height: 200px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cover-placeholder {
+  font-size: 64px;
+  color: white;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.book-card:hover .cover-overlay {
+  opacity: 1;
+}
+
+.book-content {
+  padding: 24px;
+}
+
+.book-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #333;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-author {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.genre-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.book-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  font-size: 18px;
+  color: #ddd;
+}
+
+.star.filled {
+  color: #fbbf24;
+}
+
+.rating-value {
+  font-weight: 600;
+  color: #666;
+}
+
+.btn-sm {
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+.btn-full {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-arrow {
+  transition: transform 0.3s ease;
+}
+
+.btn:hover .btn-arrow {
+  transform: translateX(5px);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pagination-numbers {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  color: #333;
+  border: 2px solid #e0e0e0;
+}
+
+.pagination-btn:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.pagination-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  color: #333;
+  border: 2px solid #e0e0e0;
+}
+
+.pagination-number:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+
+.pagination-number.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+@media (max-width: 1024px) {
+  .books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  
+  .filters-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-group {
+    min-width: 100%;
+  }
+  
+  .filter-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .books-page {
+    padding: 24px 16px;
+  }
+  
+  .books-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    width: 100%;
+  }
+  
+  .page-title {
+    font-size: 28px;
+  }
+  
+  .title-icon {
+    font-size: 32px;
+  }
+  
+  .books-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .pagination {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .pagination-numbers {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+</style>

@@ -1,0 +1,99 @@
+# ============================================================================
+# Gitignore pour BookClub Manager
+# ============================================================================
+# Ce fichier exclut les données sensibles et les fichiers temporaires du versionnement Git
+# ============================================================================
+
+# Variables d'environnement (clés API, secrets, mots de passe)
+.env
+.env.local
+.env.*.local
+
+# Base de données (fichiers de données SQLite)
+*.db
+*.sqlite
+*.sqlite3
+db/*.sqlite3
+db/*.sqlite3-journal
+db/*.db
+
+# Logs et fichiers de journalisation (contiennent des informations sensibles)
+*.log
+log/
+logs/
+
+# Fichiers temporaires et de cache
+*.tmp
+*.temp
+*~
+.cache/
+tmp/
+temp/
+
+# Dossier vendor/bundle (gems installés localement)
+vendor/bundle/
+
+# Fichiers de configuration système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuration IDE et éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Ruby et Bundler
+*.gem
+*.rbc
+.bundle/
+.config/
+coverage/
+InstalledFiles
+lib/bundler/man/
+pkg/
+rdoc/
+spec/reports/
+test/tmp/
+test/version_tmp/
+
+# Node modules et JavaScript (si utilisé)
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Build outputs et assets compilés
+public/assets/
+public/packs/
+*.min.js
+*.min.css
+
+# Fichiers de sauvegarde et backup
+*.bak
+*.backup
+*.old
+*_backup.*
+
+# Fichiers de session et cookies
+*.session
+*.cookie
+
+# Clés SSH et certificats
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Fichiers de configuration avec secrets
+config/secrets.yml
+config/database.yml.local
+config/puma.rb.local

@@ -1,0 +1,165 @@
+<div class="card">
+  <!-- En-tête du profil -->
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <div style="width: 100px; height: 100px; background: white; color: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px;">
+        👤
+      </div>
+      <div style="flex: 1;">
+        <h1 style="margin: 0; font-size: 32px;"><%= @user.username %></h1>
+        <p style="margin: 5px 0 0 0; opacity: 0.9;"><%= @user.email %></p>
+        <div style="margin-top: 10px;">
+          <span style="background: rgba(255, 255, 255, 0.3); padding: 5px 15px; border-radius: 15px;">
+            <%= @user.level_title %>
+          </span>
+          <span style="background: rgba(255, 255, 255, 0.3); padding: 5px 15px; border-radius: 15px; margin-left: 10px;">
+            Niveau <%= @user.level %>
+          </span>
+        </div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 24px; font-weight: bold;"><%= @user.xp %> XP</div>
+        <div style="opacity: 0.9;">Membre depuis <%= @user.created_at.strftime('%B %Y') %></div>
+        <div style="margin-top: 10px;">
+          <span style="font-size: 14px;">👥 <%= @user.followers.count %> abonnés</span>
+          <span style="font-size: 14px; margin-left: 15px;">👣 <%= @user.following.count %> abonnements</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Statistiques -->
+  <div class="stats" style="margin-bottom: 30px;">
+    <div class="stat-item">
+      <div class="stat-number"><%= @user.user_books.where(status: 'read').count %></div>
+      <div class="stat-label">Livres lus</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><%= @user.memberships.count %></div>
+      <div class="stat-label">Clubs rejoints</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><%= @user.badges.count %></div>
+      <div class="stat-label">Badges obtenus</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><%= @user.quiz_attempts.sum(:score) %></div>
+      <div class="stat-label">Points Quiz</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number"><%= @user.reviews.count %></div>
+      <div class="stat-label">Critiques</div>
+    </div>
+  </div>
+  
+  <!-- Actions -->
+  <% if logged_in? && @user.id != current_user.id %>
+    <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+      <a href="/messages/<%= @user.id %>" class="btn btn-primary" style="flex: 1; text-align: center;">💬 Envoyer un message</a>
+      
+      <% friendship = Friendship.find_by(user: current_user, friend: @user) %>
+      <% if friendship %>
+        <% if friendship.status == 'accepted' %>
+          <span class="badge" style="background: #28a745;">✓ Amis</span>
+        <% elsif friendship.status == 'pending' %>
+          <span class="badge" style="background: #ffc107;">⏳ En attente</span>
+        <% end %>
+      <% else %>
+        <form method="POST" action="/friends/request" style="flex: 1;">
+          <input type="hidden" name="friend_id" value="<%= @user.id %>">
+          <button type="submit" class="btn btn-secondary" style="width: 100%;">👋 Ajouter comme ami</button>
+        </form>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <!-- Biographie -->
+  <% if @user.bio %>
+    <div style="margin-bottom: 30px;">
+      <h3 style="margin-bottom: 15px;">À propos</h3>
+      <p style="color: #666; line-height: 1.6;"><%= @user.bio %></p>
+    </div>
+  <% end %>
+  
+  <!-- Bouton Follow/Unfollow -->
+  <% if logged_in? && @user.id != current_user.id %>
+    <div style="margin-bottom: 30px;">
+      <% if current_user.following.include?(@user) %>
+        <form method="POST" action="/users/<%= @user.id %>/unfollow">
+          <button type="submit" class="btn btn-secondary">🚫 Ne plus suivre</button>
+        </form>
+      <% else %>
+        <form method="POST" action="/users/<%= @user.id %>/follow">
+          <button type="submit" class="btn btn-primary">➕ Suivre</button>
+        </form>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <!-- Livres lus -->
+  <div style="margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📚 Livres lus (<%= @user.user_books.where(status: 'read').count %>)</h3>
+    
+    <% read_books = @user_books.where(status: 'read').includes(:book) %>
+    <% if read_books.any? %>
+      <div class="grid">
+        <% read_books.limit(6).each do |user_book| %>
+          <div class="book-card">
+            <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #764ba2; color: white;">
+              📚
+            </div>
+            <div class="book-title"><%= user_book.book.title %></div>
+            <div class="book-author"><%= user_book.book.author %></div>
+            <% if user_book.rating %>
+              <div class="rating">
+                <% user_book.rating.times do %>
+                  ★
+                <% end %>
+              </div>
+            <% end %>
+            <a href="/books/<%= user_book.book.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir détails</a>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Aucun livre lu pour le moment.</p>
+    <% end %>
+  </div>
+  
+  <!-- Critiques récentes -->
+  <div style="margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">✍️ Critiques récentes</h3>
+    
+    <% if @reviews.any? %>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <% @reviews.each do |review| %>
+          <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 4px solid #667eea;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+              <h4 style="margin: 0;"><%= review.title %></h4>
+              <span style="font-size: 18px;">❤️ <%= review.likes %></span>
+            </div>
+            <p style="color: #666; font-size: 14px; margin: 5px 0;">Sur <%= review.book.title %></p>
+            <p style="margin: 0; line-height: 1.6;"><%= review.content[0..150] %><%= review.content.length > 150 ? '...' : '' %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Aucune critique publiée.</p>
+    <% end %>
+  </div>
+  
+  <!-- Badges -->
+  <div>
+    <h3 style="margin-bottom: 15px;">🏆 Badges</h3>
+    
+    <% if @user.badges.any? %>
+      <div>
+        <% @user.badges.each do |badge| %>
+          <span class="badge">🏆 <%= badge.name %></span>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Aucun badge obtenu.</p>
+    <% end %>
+  </div>
+</div>

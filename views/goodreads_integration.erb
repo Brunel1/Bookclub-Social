@@ -1,0 +1,42 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📚 Intégration Goodreads</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🔗 Connecter votre compte Goodreads</h3>
+    <p style="margin-bottom: 15px; color: #666;">
+      Connectez votre compte Goodreads pour importer votre bibliothèque et synchroniser vos lectures.
+    </p>
+    
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+      <form method="POST" action="/integrations/goodreads/import">
+        <button type="submit" class="btn btn-primary">📥 Importer depuis Goodreads</button>
+      </form>
+      
+      <form method="POST" action="/integrations/goodreads/export">
+        <button type="submit" class="btn btn-secondary">📤 Exporter vers Goodreads</button>
+      </form>
+    </div>
+  </div>
+  
+  <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin-bottom: 10px;">ℹ️ Informations</h4>
+    <ul style="margin-left: 20px; color: #666;">
+      <li>L'import synchronisera tous vos livres lus et à lire</li>
+      <li>Vos notes et critiques seront importées</li>
+      <li>L'export mettra à jour votre bibliothèque Goodreads</li>
+      <li>La synchronisation est bidirectionnelle</li>
+    </ul>
+  </div>
+  
+  <div style="background: #fff3e0; padding: 20px; border-radius: 10px; border-left: 4px solid #ff9800;">
+    <h4 style="margin-bottom: 10px;">⚠️ Note</h4>
+    <p style="color: #666;">
+      Cette intégration est actuellement en mode simulation. Dans une version de production, 
+      vous devrez vous authentifier avec votre compte Goodreads via OAuth.
+    </p>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

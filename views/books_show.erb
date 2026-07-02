@@ -1,0 +1,221 @@
+<div class="card">
+  <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <div style="flex: 0 0 200px;">
+      <div class="book-cover" style="height: 300px; display: flex; align-items: center; justify-content: center; background: #667eea; color: white; font-size: 64px;">
+        📖
+      </div>
+    </div>
+    <div style="flex: 1;">
+      <h1 style="margin-bottom: 10px;"><%= @book.title %></h1>
+      <h2 style="color: #666; margin-bottom: 20px;"><%= @book.author %></h2>
+      
+      <% if @book.genre %>
+        <span class="badge" style="background: #764ba2;"><%= @book.genre %></span>
+      <% end %>
+      
+      <% if @book.publication_year %>
+        <span class="badge" style="background: #667eea;"><%= @book.publication_year %></span>
+      <% end %>
+      
+      <div class="rating" style="margin: 20px 0; font-size: 24px;">
+        <% @book.average_rating.to_i.times do %>
+          ★
+        <% end %>
+        <% (5 - @book.average_rating.to_i).times do %>
+          ☆
+        <% end %>
+        (<%= @book.average_rating %> / 5)
+      </div>
+      
+      <% if @book.synopsis %>
+        <p style="margin: 20px 0; line-height: 1.6;"><%= @book.synopsis %></p>
+      <% end %>
+      
+      <!-- Boutons de partage social -->
+      <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+        <h4 style="margin-bottom: 10px;">📤 Partager ce livre</h4>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://twitter.com/intent/tweet?text=Je viens de lire <%= @book.title %> de <%= @book.author %> sur BookClub Manager! 📚&url=<%= request.base_url %>/books/<%= @book.id %>" 
+             target="_blank" 
+             style="background: #1da1f2; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+            𝕏 Twitter
+          </a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=<%= request.base_url %>/books/<%= @book.id %>" 
+             target="_blank" 
+             style="background: #1877f2; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+            f Facebook
+          </a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=<%= request.base_url %>/books/<%= @book.id %>" 
+             target="_blank" 
+             style="background: #0077b5; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+            in LinkedIn
+          </a>
+          <button onclick="copyLink('<%= request.base_url %>/books/<%= @book.id %>')" 
+                  style="background: #667eea; color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            🔗 Copier le lien
+          </button>
+        </div>
+      </div>
+      
+      <% if logged_in? %>
+        <div style="margin-top: 20px;">
+          <% if @user_book %>
+            <p style="margin-bottom: 10px;">Votre note: <strong><%= @user_book.rating || 'Non noté' %></strong>/5</p>
+            <p style="margin-bottom: 10px;">Statut: <strong><%= @user_book.status %></strong></p>
+          <% else %>
+            <p style="margin-bottom: 10px;">Vous n'avez pas encore noté ce livre.</p>
+          <% end %>
+          
+          <form action="/books/<%= @book.id %>/rate" method="post" style="margin-top: 20px;">
+            <div class="rating-slider-container">
+              <label for="rating" style="font-weight: 600; margin-bottom: 15px; display: block;">Votre note</label>
+              <input type="range" id="rating" name="rating" class="rating-slider" min="1" max="5" step="0.5" value="3">
+              <div class="rating-display">
+                <div class="rating-value">3.0</div>
+                <div class="rating-emoji">😐</div>
+              </div>
+              <div class="rating-label">Moyen</div>
+            </div>
+            
+            <div class="form-group">
+              <label for="review">Votre critique</label>
+              <textarea id="review" name="review" rows="4" placeholder="Partagez votre avis sur ce livre..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+          </form>
+          
+          <% if current_user.friends.any? %>
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+              <h3 style="margin-bottom: 15px;">📤 Recommander à un ami</h3>
+              <form action="/recommendations" method="post">
+                <input type="hidden" name="book_id" value="<%= @book.id %>">
+                <div class="form-group">
+                  <label for="friend_id">Choisir un ami</label>
+                  <select id="friend_id" name="friend_id" required>
+                    <option value="">Sélectionner un ami</option>
+                    <% current_user.friends.each do |friend| %>
+                      <option value="<%= friend.id %>"><%= friend.username %></option>
+                    <% end %>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Recommander</button>
+              </form>
+            </div>
+          <% end %>
+          
+          <a href="/books/<%= @book.id %>/quote" class="btn btn-secondary" style="margin-top: 10px;">💬 Partager une citation</a>
+          <a href="/books/<%= @book.id %>/read" class="btn btn-secondary" style="margin-top: 10px;">📖 Mode lecture</a>
+        </div>
+      <% else %>
+        <a href="/login" class="btn btn-primary" style="margin-top: 20px;">Connectez-vous pour noter ce livre</a>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<% if @recommendations.any? %>
+  <div class="card">
+    <h2 style="margin-bottom: 20px;">📖 Les lecteurs qui ont aimé ce livre ont aussi aimé...</h2>
+    <div class="grid">
+      <% @recommendations.each do |book| %>
+        <div class="book-card">
+          <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #764ba2; color: white;">
+            📚
+          </div>
+          <div class="book-title"><%= book.title %></div>
+          <div class="book-author"><%= book.author %></div>
+          <div class="rating">
+            <% book.average_rating.to_i.times do %>
+              ★
+            <% end %>
+            (<%= book.average_rating %>)
+          </div>
+          <a href="/books/<%= book.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir détails</a>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<!-- Section Critiques détaillées -->
+<div class="card">
+  <h2 style="margin-bottom: 20px;">✍️ Critiques détaillées</h2>
+  
+  <% if @book.reviews.any? %>
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <% @book.reviews.order(likes: :desc).each do |review| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+              <h4 style="margin: 0;"><%= review.title %></h4>
+              <p style="color: #666; font-size: 14px; margin: 5px 0;">Par <%= review.user.username %></p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 18px;">❤️ <%= review.likes %></span>
+            </div>
+          </div>
+          <p style="margin: 0; line-height: 1.6;"><%= review.content %></p>
+          
+          <% if logged_in? && review.user_id != current_user.id %>
+            <form method="POST" action="/reviews/<%= review.id %>/like" style="margin-top: 15px;">
+              <button type="submit" class="btn btn-secondary" style="padding: 5px 15px; font-size: 14px;">👍 J'aime</button>
+            </form>
+          <% end %>
+          
+          <!-- Commentaires sur la critique -->
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+            <h5 style="margin-bottom: 15px;">💬 Commentaires (<%= review.review_comments.count %>)</h5>
+            
+            <% review.review_comments.order(created_at: :desc).each do |comment| %>
+              <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #764ba2;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="color: #667eea;"><%= comment.user.username %></strong>
+                  <span style="font-size: 12px; color: #999;"><%= comment.created_at.strftime('%d/%m/%Y %H:%M') %></span>
+                </div>
+                <p style="margin: 0; line-height: 1.5;"><%= comment.content %></p>
+              </div>
+            <% end %>
+            
+            <% if logged_in? %>
+              <form method="POST" action="/reviews/<%= review.id %>/comments" style="margin-top: 15px;">
+                <div style="display: flex; gap: 10px;">
+                  <input type="text" name="content" placeholder="Ajouter un commentaire..." required 
+                         style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                  <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">Envoyer</button>
+                </div>
+              </form>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="color: #666;">Aucune critique détaillée pour ce livre. Soyez le premier!</p>
+  <% end %>
+  
+  <% if logged_in? %>
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+      <h3 style="margin-bottom: 15px;">Écrire une critique détaillée</h3>
+      <% existing_review = @book.reviews.find_by(user: current_user) %>
+      
+      <% if existing_review %>
+        <p style="color: #666;">Vous avez déjà écrit une critique pour ce livre.</p>
+      <% else %>
+        <form action="/books/<%= @book.id %>/reviews" method="post">
+          <div class="form-group">
+            <label for="title">Titre de la critique</label>
+            <input type="text" id="title" name="title" required placeholder="Un titre accrocheur...">
+          </div>
+          
+          <div class="form-group">
+            <label for="content">Votre critique détaillée</label>
+            <textarea id="content" name="content" rows="6" required placeholder="Partagez votre analyse détaillée de ce livre..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">Publier ma critique (+5 XP)</button>
+        </form>
+      <% end %>
+    </div>
+  <% end %>
+</div>

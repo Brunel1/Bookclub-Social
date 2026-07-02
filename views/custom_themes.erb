@@ -1,0 +1,194 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🎨 Thèmes Personnalisables</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">Choisir un thème prédéfini</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+      <!-- Thème par défaut -->
+      <div onclick="applyTheme('default')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; border: 3px solid transparent;" id="theme-default">
+        <div style="font-size: 32px; margin-bottom: 10px;">🌈</div>
+        <h4 style="margin: 0;">Défaut</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Violet classique</p>
+      </div>
+      
+      <!-- Thème océan -->
+      <div onclick="applyTheme('ocean')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #667eea 0%, #00c6ff 100%); color: white; text-align: center; border: 3px solid transparent;" id="theme-ocean">
+        <div style="font-size: 32px; margin-bottom: 10px;">🌊</div>
+        <h4 style="margin: 0;">Océan</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Bleu azur</p>
+      </div>
+      
+      <!-- Thème forêt -->
+      <div onclick="applyTheme('forest')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; text-align: center; border: 3px solid transparent;" id="theme-forest">
+        <div style="font-size: 32px; margin-bottom: 10px;">🌲</div>
+        <h4 style="margin: 0;">Forêt</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Vert naturel</p>
+      </div>
+      
+      <!-- Thème coucher de soleil -->
+      <div onclick="applyTheme('sunset')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-align: center; border: 3px solid transparent;" id="theme-sunset">
+        <div style="font-size: 32px; margin-bottom: 10px;">🌅</div>
+        <h4 style="margin: 0;">Coucher de soleil</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Rose-orange</p>
+      </div>
+      
+      <!-- Thème nuit -->
+      <div onclick="applyTheme('night')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #232526 0%, #414345 100%); color: white; text-align: center; border: 3px solid transparent;" id="theme-night">
+        <div style="font-size: 32px; margin-bottom: 10px;">🌙</div>
+        <h4 style="margin: 0;">Nuit</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Gris foncé</p>
+      </div>
+      
+      <!-- Thème aurore -->
+      <div onclick="applyTheme('aurora')" style="cursor: pointer; padding: 20px; border-radius: 10px; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; text-align: center; border: 3px solid transparent;" id="theme-aurora">
+        <div style="font-size: 32px; margin-bottom: 10px;">✨</div>
+        <h4 style="margin: 0;">Aurore</h4>
+        <p style="font-size: 12px; opacity: 0.9;">Pastel</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Personnalisation des couleurs -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🎨 Personnaliser les couleurs</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Couleur principale</label>
+        <input type="color" id="primaryColor" value="#667eea" onchange="updateCustomTheme()" style="width: 100%; height: 50px; border: none; border-radius: 5px; cursor: pointer;">
+      </div>
+      
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Couleur secondaire</label>
+        <input type="color" id="secondaryColor" value="#764ba2" onchange="updateCustomTheme()" style="width: 100%; height: 50px; border: none; border-radius: 5px; cursor: pointer;">
+      </div>
+      
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Couleur de fond</label>
+        <input type="color" id="bgColor" value="#667eea" onchange="updateCustomTheme()" style="width: 100%; height: 50px; border: none; border-radius: 5px; cursor: pointer;">
+      </div>
+      
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Couleur du texte</label>
+        <input type="color" id="textColor" value="#333" onchange="updateCustomTheme()" style="width: 100%; height: 50px; border: none; border-radius: 5px; cursor: pointer;">
+      </div>
+    </div>
+  </div>
+  
+  <!-- Personnalisation de la police -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🔤 Personnaliser la police</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Police du site</label>
+        <select id="fontFamily" onchange="updateCustomTheme()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI (Défaut)</option>
+          <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica</option>
+          <option value="'Georgia', serif">Georgia</option>
+          <option value="'Times New Roman', Times, serif">Times New Roman</option>
+          <option value="'Courier New', Courier, monospace">Courier New</option>
+          <option value="'Verdana', sans-serif">Verdana</option>
+        </select>
+      </div>
+      
+      <div>
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Taille de police de base</label>
+        <input type="range" id="baseFontSize" min="12" max="20" value="16" onchange="updateCustomTheme()" oninput="document.getElementById('fontSizeValue').textContent = this.value + 'px'" style="width: 100%;">
+        <div style="text-align: center; margin-top: 5px;"><span id="fontSizeValue">16px</span></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Actions -->
+  <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+    <button onclick="saveTheme()" class="btn btn-primary">💾 Enregistrer le thème</button>
+    <button onclick="resetTheme()" class="btn btn-secondary">🔄 Réinitialiser</button>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>
+
+<script>
+  const themes = {
+    default: { primary: '#667eea', secondary: '#764ba2', bg: '#667eea', text: '#333' },
+    ocean: { primary: '#667eea', secondary: '#00c6ff', bg: '#667eea', text: '#333' },
+    forest: { primary: '#11998e', secondary: '#38ef7d', bg: '#11998e', text: '#333' },
+    sunset: { primary: '#f093fb', secondary: '#f5576c', bg: '#f093fb', text: '#333' },
+    night: { primary: '#232526', secondary: '#414345', bg: '#232526', text: '#fff' },
+    aurora: { primary: '#a8edea', secondary: '#fed6e3', bg: '#a8edea', text: '#333' }
+  };
+  
+  function applyTheme(themeName) {
+    const theme = themes[themeName];
+    if (theme) {
+      document.getElementById('primaryColor').value = theme.primary;
+      document.getElementById('secondaryColor').value = theme.secondary;
+      document.getElementById('bgColor').value = theme.bg;
+      document.getElementById('textColor').value = theme.text;
+      updateCustomTheme();
+      
+      // Highlight selected theme
+      document.querySelectorAll('[id^="theme-"]').forEach(el => {
+        el.style.border = '3px solid transparent';
+      });
+      document.getElementById('theme-' + themeName).style.border = '3px solid white';
+    }
+  }
+  
+  function updateCustomTheme() {
+    const primary = document.getElementById('primaryColor').value;
+    const secondary = document.getElementById('secondaryColor').value;
+    const bg = document.getElementById('bgColor').value;
+    const text = document.getElementById('textColor').value;
+    const fontFamily = document.getElementById('fontFamily').value;
+    const fontSize = document.getElementById('baseFontSize').value;
+    
+    document.body.style.background = `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`;
+    document.body.style.color = text;
+    document.body.style.fontFamily = fontFamily;
+    document.body.style.fontSize = fontSize + 'px';
+  }
+  
+  function saveTheme() {
+    const theme = {
+      primary: document.getElementById('primaryColor').value,
+      secondary: document.getElementById('secondaryColor').value,
+      bg: document.getElementById('bgColor').value,
+      text: document.getElementById('textColor').value,
+      fontFamily: document.getElementById('fontFamily').value,
+      fontSize: document.getElementById('baseFontSize').value
+    };
+    
+    localStorage.setItem('customTheme', JSON.stringify(theme));
+    alert('Thème enregistré avec succès!');
+  }
+  
+  function resetTheme() {
+    localStorage.removeItem('customTheme');
+    applyTheme('default');
+    document.getElementById('fontFamily').value = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    document.getElementById('baseFontSize').value = 16;
+    document.getElementById('fontSizeValue').textContent = '16px';
+    updateCustomTheme();
+  }
+  
+  // Load saved theme on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    const savedTheme = localStorage.getItem('customTheme');
+    if (savedTheme) {
+      const theme = JSON.parse(savedTheme);
+      document.getElementById('primaryColor').value = theme.primary;
+      document.getElementById('secondaryColor').value = theme.secondary;
+      document.getElementById('bgColor').value = theme.bg;
+      document.getElementById('textColor').value = theme.text;
+      document.getElementById('fontFamily').value = theme.fontFamily;
+      document.getElementById('baseFontSize').value = theme.fontSize;
+      document.getElementById('fontSizeValue').textContent = theme.fontSize + 'px';
+      updateCustomTheme();
+    }
+  });
+</script>

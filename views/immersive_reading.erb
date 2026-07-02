@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= @book.title %> - Mode Lecture Immersif</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Georgia', serif;
+      line-height: 1.8;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .immersive-container {
+      background: #2a2a2a;
+      padding: 60px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    
+    .book-title {
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+    
+    .book-author {
+      font-size: 18px;
+      color: #888;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+    
+    .book-content {
+      font-size: 18px;
+      text-align: justify;
+      margin-bottom: 40px;
+    }
+    
+    .book-content p {
+      margin-bottom: 20px;
+      text-indent: 2em;
+    }
+    
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
+    
+    .control-btn {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .control-btn:hover {
+      background: #444;
+      transform: scale(1.05);
+    }
+    
+    .control-btn.active {
+      background: #667eea;
+    }
+    
+    .settings-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #333;
+      padding: 20px;
+      border-radius: 10px;
+      display: none;
+      z-index: 1001;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    
+    .settings-panel.show {
+      display: block;
+    }
+    
+    .settings-panel label {
+      display: block;
+      margin-bottom: 10px;
+      color: #e0e0e0;
+    }
+    
+    .settings-panel input[type="range"] {
+      width: 100%;
+      margin-bottom: 15px;
+    }
+    
+    .settings-panel select {
+      width: 100%;
+      padding: 8px;
+      background: #444;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    
+    .exit-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .exit-btn:hover {
+      background: #d32f2f;
+    }
+    
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: #667eea;
+      width: 0%;
+      transition: width 0.3s ease;
+      z-index: 1002;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  
+  <button class="exit-btn" onclick="exitImmersive()">✕ Quitter</button>
+  
+  <div class="immersive-container">
+    <h1 class="book-title"><%= @book.title %></h1>
+    <p class="book-author">par <%= @book.author %></p>
+    
+    <div class="book-content" id="bookContent">
+      <% if @book.synopsis %>
+        <p><%= @book.synopsis %></p>
+      <% else %>
+        <p>Le contenu de ce livre n'est pas disponible pour le mode lecture immersif.</p>
+        <p>Ce mode est conçu pour vous permettre de lire sans distractions, avec une interface minimaliste et personnalisable.</p>
+        <p>Dans une version complète, le texte complet du livre serait affiché ici avec une navigation par chapitre.</p>
+      <% end %>
+      
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      
+      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+      
+      <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+    </div>
+  </div>
+  
+  <div class="controls">
+    <button class="control-btn" onclick="toggleSettings()">⚙️ Paramètres</button>
+    <button class="control-btn" onclick="toggleFullscreen()">⛶ Plein écran</button>
+    <button class="control-btn" onclick="toggleTimer()" id="timerBtn">⏱️ Timer</button>
+    <button class="control-btn" onclick="toggleHighlight()" id="highlightBtn">🖍️ Surligner</button>
+  </div>
+  
+  <!-- Timer de lecture -->
+  <div id="timerPanel" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.9); color: white; padding: 40px; border-radius: 20px; text-align: center; display: none; z-index: 2000;">
+    <h2 style="margin-bottom: 20px;">⏱️ Timer de Lecture</h2>
+    <div id="timerDisplay" style="font-size: 64px; font-weight: bold; margin-bottom: 30px;">00:00:00</div>
+    <div style="display: flex; gap: 15px; justify-content: center;">
+      <button onclick="startTimer()" class="control-btn" id="startBtn">▶️ Démarrer</button>
+      <button onclick="pauseTimer()" class="control-btn" id="pauseBtn" disabled>⏸️ Pause</button>
+      <button onclick="stopTimer()" class="control-btn" id="stopBtn" disabled>⏹️ Arrêter</button>
+    </div>
+    <button onclick="toggleTimer()" class="control-btn" style="margin-top: 20px;">✕ Fermer</button>
+  </div>
+  
+  <div class="settings-panel" id="settingsPanel">
+    <label>Taille de police:</label>
+    <input type="range" min="14" max="28" value="18" id="fontSize" onchange="changeFontSize(this.value)">
+    
+    <label>Thème:</label>
+    <select id="themeSelect" onchange="changeTheme(this.value)">
+      <option value="dark">Sombre</option>
+      <option value="light">Clair</option>
+      <option value="sepia">Sépia</option>
+    </select>
+    
+    <label>Largeur:</label>
+    <input type="range" min="400" max="900" value="800" id="width" onchange="changeWidth(this.value)">
+    
+    <button class="control-btn" onclick="toggleSettings()">Fermer</button>
+  </div>
+  
+  <script>
+    // Gestion du plein écran
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+    
+    // Gestion des paramètres
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('show');
+    }
+    
+    // Gestion du timer de lecture
+    let timerInterval = null;
+    let timerSeconds = 0;
+    
+    function toggleTimer() {
+      document.getElementById('timerPanel').style.display = 
+        document.getElementById('timerPanel').style.display === 'block' ? 'none' : 'block';
+    }
+    
+    function startTimer() {
+      if (timerInterval) return;
+      
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+      
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('pauseBtn').disabled = false;
+      document.getElementById('stopBtn').disabled = false;
+    }
+    
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('pauseBtn').disabled = true;
+    }
+    
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      
+      timerSeconds = 0;
+      updateTimerDisplay();
+      
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('pauseBtn').disabled = true;
+      document.getElementById('stopBtn').disabled = true;
+    }
+    
+    function updateTimerDisplay() {
+      const hours = Math.floor(timerSeconds / 3600);
+      const minutes = Math.floor((timerSeconds % 3600) / 60);
+      const seconds = timerSeconds % 60;
+      
+      const display = 
+        String(hours).padStart(2, '0') + ':' +
+        String(minutes).padStart(2, '0') + ':' +
+        String(seconds).padStart(2, '0');
+      
+      document.getElementById('timerDisplay').textContent = display;
+    }
+    
+    // Gestion du surlignage
+    let isHighlightMode = false;
+    let currentHighlightColor = '#ffff00';
+    
+    function toggleHighlight() {
+      isHighlightMode = !isHighlightMode;
+      document.getElementById('highlightBtn').classList.toggle('active', isHighlightMode);
+      
+      const bookContent = document.getElementById('bookContent');
+      if (isHighlightMode) {
+        bookContent.style.cursor = 'text';
+        bookContent.contentEditable = 'true';
+      } else {
+        bookContent.style.cursor = 'default';
+        bookContent.contentEditable = 'false';
+      }
+    }
+    
+    function changeFontSize(size) {
+      document.getElementById('bookContent').style.fontSize = size + 'px';
+    }
+    
+    function changeTheme(theme) {
+      const body = document.body;
+      const container = document.querySelector('.immersive-container');
+      
+      switch(theme) {
+        case 'dark':
+          body.style.background = '#1a1a1a';
+          body.style.color = '#e0e0e0';
+          container.style.background = '#2a2a2a';
+          break;
+        case 'light':
+          body.style.background = '#f5f5f5';
+          body.style.color = '#333';
+          container.style.background = '#ffffff';
+          break;
+        case 'sepia':
+          body.style.background = '#f4ecd8';
+          body.style.color = '#5b4636';
+          container.style.background = '#fdf6e3';
+          break;
+      }
+    }
+    
+    function changeWidth(width) {
+      document.querySelector('.immersive-container').style.maxWidth = width + 'px';
+    }
+    
+    // Quitter le mode immersif
+    function exitImmersive() {
+      if (confirm('Voulez-vous vraiment quitter le mode lecture immersif?')) {
+        window.location.href = '/books/<%= @book.id %>';
+      }
+    }
+    
+    // Barre de progression
+    window.addEventListener('scroll', function() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.body.scrollHeight - window.innerHeight;
+      const progress = (scrollTop / docHeight) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    });
+    
+    // Raccourcis clavier
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        exitImmersive();
+      } else if (e.key === 'f') {
+        toggleFullscreen();
+      } else if (e.key === 's') {
+        toggleSettings();
+      }
+    });
+  </script>
+</body>
+</html>

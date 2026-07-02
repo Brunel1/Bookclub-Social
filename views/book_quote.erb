@@ -1,0 +1,55 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">💬 Partager une citation</h1>
+  
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <h2 style="margin: 0 0 10px 0;"><%= @book.title %></h2>
+    <p style="margin: 0;"><%= @book.author %></p>
+  </div>
+  
+  <form action="#" method="post">
+    <div class="form-group">
+      <label for="quote">Votre citation préférée</label>
+      <textarea id="quote" name="quote" rows="4" required placeholder="Entrez une citation du livre..."></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="page">Numéro de page (optionnel)</label>
+      <input type="number" id="page" name="page" placeholder="Page">
+    </div>
+    
+    <div style="margin: 20px 0;">
+      <h3 style="margin: 0 0 15px 0;">Partager sur</h3>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" onclick="shareTwitter()" class="btn btn-secondary" style="background: #1DA1F2; color: white; border: none;">🐦 Twitter</button>
+        <button type="button" onclick="shareFacebook()" class="btn btn-secondary" style="background: #1877F2; color: white; border: none;">📘 Facebook</button>
+        <button type="button" onclick="shareLinkedIn()" class="btn btn-secondary" style="background: #0077B5; color: white; border: none;">💼 LinkedIn</button>
+      </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer la citation</button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/books/<%= @book.id %>" class="btn btn-secondary">Retour au livre</a>
+  </div>
+</div>
+
+<script>
+function shareTwitter() {
+  const quote = document.getElementById('quote').value;
+  const text = `"${quote}" - ${encodeURIComponent('<%= @book.title %>')} par <%= @book.author %>`;
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+}
+
+function shareFacebook() {
+  const quote = document.getElementById('quote').value;
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${encodeURIComponent(quote)}`, '_blank');
+}
+
+function shareLinkedIn() {
+  const quote = document.getElementById('quote').value;
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
+}
+</script>

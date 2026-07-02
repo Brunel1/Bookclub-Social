@@ -1,0 +1,72 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px; text-align: center;">🔐 Authentification à Deux Facteurs</h1>
+  
+  <p style="color: #666; text-align: center; margin-bottom: 30px;">
+    Renforcez la sécurité de votre compte en activant l'authentification à deux facteurs.
+  </p>
+  
+  <% if current_user.two_factor_enabled %>
+    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin-bottom: 30px;">
+      <strong>✅ 2FA activée</strong>
+      <p style="margin: 10px 0 0 0;">Votre compte est protégé par l'authentification à deux facteurs.</p>
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+      <h3 style="margin: 0 0 15px 0;">Désactiver la 2FA</h3>
+      <p style="color: #666; margin-bottom: 15px;">Pour désactiver la 2FA, entrez votre code actuel:</p>
+      
+      <form action="/settings/two_factor/disable" method="post">
+        <div class="form-group">
+          <label for="code">Code 2FA</label>
+          <input type="text" id="code" name="code" required placeholder="Entrez le code à 6 chiffres" maxlength="6" pattern="[0-9]{6}">
+        </div>
+        
+        <button type="submit" class="btn btn-secondary" style="background: #dc3545; color: white; width: 100%;">Désactiver la 2FA</button>
+      </form>
+    </div>
+  <% else %>
+    <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 10px; margin-bottom: 30px;">
+      <strong>⚠️ 2FA non activée</strong>
+      <p style="margin: 10px 0 0 0;">Votre compte n'est pas protégé par l'authentification à deux facteurs.</p>
+    </div>
+    
+    <% if current_user.two_factor_secret %>
+      <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+        <h3 style="margin: 0 0 15px 0;">Scanner le QR Code</h3>
+        <p style="color: #666; margin-bottom: 15px;">
+          Utilisez Google Authenticator ou une application compatible pour scanner ce QR code:
+        </p>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+          <% if current_user.two_factor_qr_code_image %>
+            <img src="<%= current_user.two_factor_qr_code_image %>" alt="QR Code 2FA" style="border: 1px solid #ddd; border-radius: 10px;">
+          <% end %>
+        </div>
+        
+        <p style="color: #666; margin-bottom: 15px;">
+          Ou entrez ce code manuellement: <strong><%= current_user.two_factor_secret %></strong>
+        </p>
+        
+        <form action="/settings/two_factor/enable" method="post">
+          <div class="form-group">
+            <label for="code">Code 2FA</label>
+            <input type="text" id="code" name="code" required placeholder="Entrez le code à 6 chiffres" maxlength="6" pattern="[0-9]{6}">
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Activer la 2FA</button>
+        </form>
+      </div>
+    <% else %>
+      <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+        <p style="color: #666; margin-bottom: 20px;">Commencez par générer votre secret 2FA:</p>
+        <form action="/settings/two_factor/generate" method="post">
+          <button type="submit" class="btn btn-primary">Générer le secret 2FA</button>
+        </form>
+      </div>
+    <% end %>
+  <% end %>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">Retour au Dashboard</a>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🔥 Heatmap d'Activité</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📊 Activité de lecture - 365 derniers jours</h3>
+    
+    <div id="heatmapContainer" style="overflow-x: auto;">
+      <div id="heatmap" style="display: flex; gap: 3px; min-width: 800px;"></div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+      <div style="font-size: 12px; color: #666;">Moins</div>
+      <div style="display: flex; gap: 3px;">
+        <div style="width: 12px; height: 12px; background: #ebedf0; border-radius: 2px;"></div>
+        <div style="width: 12px; height: 12px; background: #9be9a8; border-radius: 2px;"></div>
+        <div style="width: 12px; height: 12px; background: #40c463; border-radius: 2px;"></div>
+        <div style="width: 12px; height: 12px; background: #30a14e; border-radius: 2px;"></div>
+        <div style="width: 12px; height: 12px; background: #216e39; border-radius: 2px;"></div>
+      </div>
+      <div style="font-size: 12px; color: #666;">Plus</div>
+    </div>
+  </div>
+  
+  <!-- Statistiques d'activité -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📈 Statistiques d'activité</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;" id="totalBooks">0</div>
+        <div style="font-size: 14px; color: #666;">Livres lus</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #764ba2;" id="activeDays">0</div>
+        <div style="font-size: 14px; color: #666;">Jours actifs</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #f093fb;" id="currentStreak">0</div>
+        <div style="font-size: 14px; color: #666;">Streak actuel</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #43e97b;" id="longestStreak">0</div>
+        <div style="font-size: 14px; color: #666;">Plus long streak</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Meilleurs jours -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🏆 Meilleurs jours de lecture</h3>
+    <div id="bestDays" style="display: flex; flex-direction: column; gap: 10px;"></div>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>
+
+<script>
+  const colors = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'];
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    loadActivityData();
+  });
+  
+  function loadActivityData() {
+    fetch('/api/activity_data')
+      .then(response => response.json())
+      .then(data => {
+        renderHeatmap(data);
+        calculateStats(data);
+      })
+      .catch(error => {
+        console.error('Error loading activity data:', error);
+      });
+  }
+  
+  function renderHeatmap(data) {
+    const heatmap = document.getElementById('heatmap');
+    heatmap.innerHTML = '';
+    
+    // Organiser par semaines (7 jours)
+    const weeks = [];
+    let currentWeek = [];
+    
+    data.forEach((day, index) => {
+      currentWeek.push(day);
+      
+      if (currentWeek.length === 7 || index === data.length - 1) {
+        weeks.push(currentWeek);
+        currentWeek = [];
+      }
+    });
+    
+    // Créer les colonnes de semaines
+    weeks.forEach(week => {
+      const weekColumn = document.createElement('div');
+      weekColumn.style.display = 'flex';
+      weekColumn.style.flexDirection = 'column';
+      weekColumn.style.gap = '3px';
+      
+      week.forEach(day => {
+        const dayCell = document.createElement('div');
+        dayCell.style.width = '12px';
+        dayCell.style.height = '12px';
+        dayCell.style.borderRadius = '2px';
+        dayCell.style.background = colors[day.level];
+        dayCell.style.cursor = 'pointer';
+        dayCell.title = `${day.date}: ${day.count} livre(s)`;
+        
+        dayCell.addEventListener('mouseenter', function() {
+          this.style.transform = 'scale(1.2)';
+          this.style.transition = 'transform 0.1s ease';
+        });
+        
+        dayCell.addEventListener('mouseleave', function() {
+          this.style.transform = 'scale(1)';
+        });
+        
+        weekColumn.appendChild(dayCell);
+      });
+      
+      heatmap.appendChild(weekColumn);
+    });
+  }
+  
+  function calculateStats(data) {
+    const totalBooks = data.reduce((sum, day) => sum + day.count, 0);
+    const activeDays = data.filter(day => day.count > 0).length;
+    
+    document.getElementById('totalBooks').textContent = totalBooks;
+    document.getElementById('activeDays').textContent = activeDays;
+    document.getElementById('currentStreak').textContent = <%= current_user.current_streak %>;
+    document.getElementById('longestStreak').textContent = <%= current_user.best_streak %>;
+    
+    // Meilleurs jours
+    const bestDays = data.filter(day => day.count > 0)
+                          .sort((a, b) => b.count - a.count)
+                          .slice(0, 5);
+    
+    const bestDaysContainer = document.getElementById('bestDays');
+    bestDaysContainer.innerHTML = '';
+    
+    if (bestDays.length === 0) {
+      bestDaysContainer.innerHTML = '<p style="color: #666;">Aucune activité enregistrée.</p>';
+    } else {
+      bestDays.forEach((day, index) => {
+        const dayElement = document.createElement('div');
+        dayElement.style.display = 'flex';
+        dayElement.style.justifyContent = 'space-between';
+        dayElement.style.alignItems = 'center';
+        dayElement.style.padding = '10px';
+        dayElement.style.background = 'white';
+        dayElement.style.borderRadius = '5px';
+        
+        const date = new Date(day.date);
+        const formattedDate = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+        
+        dayElement.innerHTML = `
+          <span>#${index + 1} - ${formattedDate}</span>
+          <span style="font-weight: bold; color: #667eea;">${day.count} livre(s)</span>
+        `;
+        
+        bestDaysContainer.appendChild(dayElement);
+      });
+    }
+  }
+</script>

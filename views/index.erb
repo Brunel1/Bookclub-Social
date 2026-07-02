@@ -1,0 +1,50 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">Bienvenue sur BookClub Manager 📚</h1>
+  <p style="margin-bottom: 20px;">Le réseau social des passionnés de lecture</p>
+  
+  <% if logged_in? %>
+    <a href="/dashboard" class="btn btn-primary">Accéder à mon Dashboard</a>
+  <% else %>
+    <a href="/register" class="btn btn-primary">Créer un compte</a>
+    <a href="/login" class="btn btn-secondary">Se connecter</a>
+  <% end %>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom: 20px;">Livres récents</h2>
+  <div class="grid">
+    <% @books.each do |book| %>
+      <div class="book-card">
+        <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #667eea; color: white;">
+          📖
+        </div>
+        <div class="book-title"><%= book.title %></div>
+        <div class="book-author"><%= book.author %></div>
+        <div class="rating">
+          <% book.average_rating.to_i.times do %>
+            ★
+          <% end %>
+          <% (5 - book.average_rating.to_i).times do %>
+            ☆
+          <% end %>
+          (<%= book.average_rating %>)
+        </div>
+        <a href="/books/<%= book.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir détails</a>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom: 20px;">Clubs de lecture populaires</h2>
+  <div class="grid">
+    <% @book_clubs.each do |club| %>
+      <div class="book-card">
+        <div class="book-title"><%= club.name %></div>
+        <p style="color: #666; margin: 10px 0;"><%= club.description %></p>
+        <p style="font-size: 14px;">Membres: <%= club.members.count %></p>
+        <a href="/book_clubs/<%= club.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir le club</a>
+      </div>
+    <% end %>
+  </div>
+</div>

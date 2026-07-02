@@ -1,0 +1,89 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">💡 Suggestions de livres - <%= @book_club.name %></h1>
+  
+  <!-- Formulaire de suggestion -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">Suggérer un nouveau livre</h3>
+    <form method="POST" action="/book_clubs/<%= @book_club.id %>/suggestions">
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Livre</label>
+        <select name="book_id" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <option value="">Sélectionner un livre...</option>
+          <% Book.all.each do |book| %>
+            <option value="<%= book.id %>"><%= book.title %> - <%= book.author %></option>
+          <% end %>
+        </select>
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Raison (optionnel)</label>
+        <textarea name="reason" placeholder="Pourquoi suggérez-vous ce livre?" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;"></textarea>
+      </div>
+      
+      <button type="submit" class="btn btn-primary">Suggérer ce livre</button>
+    </form>
+  </div>
+  
+  <!-- Liste des suggestions -->
+  <h2 style="margin-bottom: 20px;">Suggestions en cours</h2>
+  
+  <% if @suggestions.empty? %>
+    <p style="color: #666; text-align: center; padding: 40px;">Aucune suggestion pour le moment. Soyez le premier!</p>
+  <% else %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @suggestions.each do |suggestion| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid <%= suggestion.status == 'accepted' ? '#10b981' : suggestion.status == 'rejected' ? '#ef4444' : '#667eea' %>;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+            <div style="flex: 1;">
+              <h3 style="margin-bottom: 5px;">
+                <%= suggestion.book.title %>
+                <span style="font-size: 14px; font-weight: normal; color: #666;">par <%= suggestion.book.author %></span>
+              </h3>
+              
+              <p style="color: #666; margin: 10px 0;">
+                Suggéré par <strong><%= suggestion.user.username %></strong>
+                <% if suggestion.reason %>
+                  - <%= suggestion.reason %>
+                <% end %>
+              </p>
+              
+              <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                <span style="font-size: 14px; font-weight: 600;">
+                  <%= suggestion.suggestion_votes.where(vote_type: 'up').count %> 👍
+                  <%= suggestion.suggestion_votes.where(vote_type: 'down').count %> 👎
+                </span>
+                
+                <span style="padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: <%= suggestion.status == 'accepted' ? '#10b981' : suggestion.status == 'rejected' ? '#ef4444' : '#f59e0b' %>; color: white;">
+                  <%= suggestion.status == 'accepted' ? 'Accepté' : suggestion.status == 'rejected' ? 'Rejeté' : 'En attente' %>
+                </span>
+              </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+              <% if suggestion.status == 'pending' %>
+                <form method="POST" action="/suggestions/<%= suggestion.id %>/vote" style="display: flex; gap: 5px;">
+                  <input type="hidden" name="vote_type" value="up">
+                  <button type="submit" class="btn btn-secondary" style="padding: 8px 15px;">👍</button>
+                </form>
+                
+                <form method="POST" action="/suggestions/<%= suggestion.id %>/vote" style="display: flex; gap: 5px;">
+                  <input type="hidden" name="vote_type" value="down">
+                  <button type="submit" class="btn btn-secondary" style="padding: 8px 15px;">👎</button>
+                </form>
+                
+                <% membership = @book_club.memberships.find_by(user: current_user) %>
+                <% if membership && membership.role == 'admin' %>
+                  <form method="POST" action="/suggestions/<%= suggestion.id %>/accept" style="display: flex; gap: 5px;">
+                    <button type="submit" class="btn btn-primary" style="padding: 8px 15px;">✓ Accepter</button>
+                  </form>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <a href="/book_clubs/<%= @book_club.id %>" class="btn btn-secondary" style="margin-top: 20px;">← Retour au club</a>
+</div>

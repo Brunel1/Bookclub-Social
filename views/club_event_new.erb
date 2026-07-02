@@ -1,0 +1,37 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">📅 Créer un Événement</h1>
+  <p style="color: #666; margin-bottom: 20px;">Club: <%= @book_club.name %></p>
+  
+  <form action="/book_clubs/<%= @book_club.id %>/events" method="post">
+    <div class="form-group">
+      <label for="title">Titre de l'événement *</label>
+      <input type="text" id="title" name="title" required placeholder="Ex: Rencontre mensuelle">
+    </div>
+    
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" placeholder="Décrivez l'événement..."></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="event_date">Date et heure *</label>
+      <input type="datetime-local" id="event_date" name="event_date" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="location">Lieu</label>
+      <input type="text" id="location" name="location" placeholder="Ex: Café du coin, en ligne...">
+    </div>
+    
+    <div class="form-group">
+      <label for="max_participants">Nombre maximum de participants</label>
+      <input type="number" id="max_participants" name="max_participants" placeholder="Laisser vide pour illimité">
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Créer l'événement</button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/book_clubs/<%= @book_club.id %>" class="btn btn-secondary">Annuler</a>
+  </div>
+</div>

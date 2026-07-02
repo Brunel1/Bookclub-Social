@@ -1,0 +1,28 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📚 Résultats Goodreads</h1>
+  
+  <% if @results.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @results.each do |result| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <h3 style="margin: 0 0 10px 0;"><%= result[:title] %></h3>
+          <p style="color: #666; margin: 5px 0;"><%= result[:author] %></p>
+          <% if result[:year] %>
+            <p style="color: #666; font-size: 14px;">Année: <%= result[:year] %></p>
+          <% end %>
+          <% if result[:description] %>
+            <p style="margin: 10px 0;"><%= result[:description] %></p>
+          <% end %>
+          <button class="btn btn-secondary" style="margin-top: 10px;">Ajouter à ma bibliothèque</button>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="color: #666;">Aucun résultat trouvé.</p>
+  <% end %>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/books/search/goodreads" class="btn btn-secondary">Nouvelle recherche</a>
+    <a href="/books" class="btn btn-secondary" style="margin-left: 10px;">Retour aux livres</a>
+  </div>
+</div>

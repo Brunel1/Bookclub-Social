@@ -1,0 +1,55 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🎃 Badges Saisonniers</h1>
+  
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 10px;">Saison actuelle: <%= get_current_season.capitalize %> <%= Time.now.year %></h3>
+    <p style="opacity: 0.9;">Débloquez des badges exclusifs en complétant des défis saisonniers!</p>
+  </div>
+  
+  <% if @seasonal_badges.any? %>
+    <div style="margin-bottom: 30px;">
+      <h3 style="margin-bottom: 15px;">🏆 Badges disponibles cette saison</h3>
+      <div class="grid">
+        <% @seasonal_badges.each do |badge| %>
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 10px;"><%= badge.icon || '🏅' %></div>
+            <h4 style="margin-bottom: 10px;"><%= badge.name %></h4>
+            <p style="color: #666; font-size: 14px; margin-bottom: 15px;"><%= badge.description %></p>
+            <% if @user_seasonal_badges.include?(badge) %>
+              <span style="background: #43e97b; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px;">✓ Débloqué</span>
+            <% else %>
+              <span style="background: #ddd; color: #666; padding: 5px 15px; border-radius: 15px; font-size: 12px;">🔒 Verrouillé</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #ff9800;">
+      <p style="color: #666;">Aucun badge saisonnier disponible pour le moment. Revenez bientôt!</p>
+    </div>
+  <% end %>
+  
+  <!-- Vos badges saisonniers -->
+  <div style="margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🎯 Vos badges saisonniers</h3>
+    <% if @user_seasonal_badges.any? %>
+      <div class="grid">
+        <% @user_seasonal_badges.each do |badge| %>
+          <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 10px;"><%= badge.icon || '🏅' %></div>
+            <h4 style="margin-bottom: 10px;"><%= badge.name %></h4>
+            <p style="opacity: 0.9; font-size: 14px;"><%= badge.description %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Vous n'avez pas encore débloqué de badge saisonnier cette saison.</p>
+    <% end %>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/badges" class="btn btn-secondary">Voir tous les badges</a>
+    <a href="/dashboard" class="btn btn-secondary" style="margin-left: 10px;">Retour au dashboard</a>
+  </div>
+</div>

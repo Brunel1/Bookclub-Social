@@ -1,0 +1,60 @@
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">🏆 Compétition Mensuelle</h1>
+  
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center;">
+    <h2 style="margin: 0; font-size: 28px;"><%= @current_month %></h2>
+    <p style="margin: 10px 0 0 0;">Concours de lecture du mois!</p>
+  </div>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin: 0 0 15px 0;">📊 Votre classement</h3>
+    <% if @user_rank %>
+      <p style="font-size: 24px; font-weight: bold; color: #667eea;">
+        <%= @user_rank %><sup><%= @user_rank == 1 ? 'er' : 'e' %></sup> place
+      </p>
+      <p style="color: #666;">avec <%= current_user.xp %> XP</p>
+    <% else %>
+      <p style="color: #666;">Participez aux quiz et activités pour gagner des XP et grimper dans le classement!</p>
+    <% end %>
+  </div>
+  
+  <h2 style="margin-bottom: 20px;">🥇 Top 10 du mois</h2>
+  
+  <div style="display: flex; flex-direction: column; gap: 15px;">
+    <% @top_users.each_with_index do |user, index| %>
+      <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid <%= index == 0 ? '#FFD700' : index == 1 ? '#C0C0C0' : index == 2 ? '#CD7F32' : '#667eea' %>;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <div style="font-size: 24px; font-weight: bold; width: 30px; text-align: center;">
+            <%= index + 1 %>
+          </div>
+          <div>
+            <div style="font-weight: bold;"><%= user.username %></div>
+            <div style="color: #666; font-size: 14px;"><%= user.xp %> XP</div>
+          </div>
+        </div>
+        <% if index < 3 %>
+          <span class="badge pulse" style="background: <%= index == 0 ? '#FFD700' : index == 1 ? '#C0C0C0' : '#CD7F32' %>;">
+            <%= index == 0 ? '🥇' : index == 1 ? '🥈' : '🥉' %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <div style="margin-top: 30px; padding: 20px; background: #e3f2fd; border-radius: 10px; border-left: 4px solid #2196F3;">
+    <h3 style="margin: 0 0 10px 0;">💡 Comment gagner des XP?</h3>
+    <ul style="margin: 0; padding-left: 20px;">
+      <li>Compléter des quiz: +10 XP par bonne réponse</li>
+      <li>Mode survie: +5 XP par bonne réponse</li>
+      <li>Quiz quotidien: +20 XP par jour</li>
+      <li>Écrire une critique: +5 XP</li>
+      <li>Rejoindre un club: +50 XP</li>
+      <li>Participer à un défi: +25 XP</li>
+    </ul>
+  </div>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/quiz" class="btn btn-primary">Participer aux quiz</a>
+    <a href="/dashboard" class="btn btn-secondary" style="margin-left: 10px;">Retour au dashboard</a>
+  </div>
+</div>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traduction - BookClub Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .header p {
+      color: #a0a0a0;
+      font-size: 16px;
+    }
+    
+    .translation-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .translation-box {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .box-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+    
+    .language-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #e0e0e0;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .language-select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .language-select option {
+      background: #1a1a2e;
+      color: #e0e0e0;
+    }
+    
+    .text-area {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px;
+      color: #e0e0e0;
+      font-size: 16px;
+      font-family: inherit;
+      resize: none;
+      min-height: 200px;
+      transition: all 0.3s ease;
+    }
+    
+    .text-area:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .text-area::placeholder {
+      color: #666;
+    }
+    
+    .text-area:disabled {
+      background: rgba(255, 255, 255, 0.02);
+      cursor: not-allowed;
+    }
+    
+    .controls {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .swap-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 20px;
+    }
+    
+    .swap-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(180deg);
+    }
+    
+    .translate-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 15px 40px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .translate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .translate-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .stats {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #667eea;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #a0a0a0;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .loading.active {
+      display: block;
+    }
+    
+    .loading-spinner {
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .error-message {
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+      color: #ff6b6b;
+      display: none;
+    }
+    
+    .error-message.active {
+      display: block;
+    }
+    
+    @media (max-width: 768px) {
+      .translation-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌍 Traduction Intelligente</h1>
+      <p>Traduisez du texte en temps réel avec l'API MyMemory</p>
+    </div>
+    
+    <div class="translation-container">
+      <div class="translation-box">
+        <div class="box-header">
+          <span class="box-title">Texte original</span>
+          <select class="language-select" id="sourceLang">
+            <option value="auto">Détection automatique</option>
+            <option value="fr">Français</option>
+            <option value="en">Anglais</option>
+            <option value="es">Espagnol</option>
+            <option value="de">Allemand</option>
+            <option value="it">Italien</option>
+            <option value="pt">Portugais</option>
+            <option value="ru">Russe</option>
+            <option value="zh">Chinois</option>
+            <option value="ja">Japonais</option>
+            <option value="ar">Arabe</option>
+          </select>
+        </div>
+        <textarea class="text-area" id="sourceText" placeholder="Entrez le texte à traduire..." maxlength="5000"></textarea>
+        <div style="text-align: right; margin-top: 10px; color: #666; font-size: 12px;">
+          <span id="charCount">0</span>/5000 caractères
+        </div>
+      </div>
+      
+      <div class="translation-box">
+        <div class="box-header">
+          <span class="box-title">Traduction</span>
+          <select class="language-select" id="targetLang">
+            <option value="fr" selected>Français</option>
+            <option value="en">Anglais</option>
+            <option value="es">Espagnol</option>
+            <option value="de">Allemand</option>
+            <option value="it">Italien</option>
+            <option value="pt">Portugais</option>
+            <option value="ru">Russe</option>
+            <option value="zh">Chinois</option>
+            <option value="ja">Japonais</option>
+            <option value="ar">Arabe</option>
+          </select>
+        </div>
+        <textarea class="text-area" id="targetText" placeholder="La traduction apparaîtra ici..." disabled></textarea>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button class="swap-btn" onclick="swapLanguages()" title="Échanger les langues">🔄</button>
+      <button class="translate-btn" id="translateBtn" onclick="translate()">
+        <span>🌐</span> Traduire
+      </button>
+      <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Traduction en cours...</p>
+      </div>
+    </div>
+    
+    <div class="error-message" id="errorMessage"></div>
+    
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="translationCount">0</div>
+        <div class="stat-label">Traductions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="charCountTotal">0</div>
+        <div class="stat-label">Caractères traduits</div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let translationCount = 0;
+    let totalChars = 0;
+    
+    // Mise à jour du compteur de caractères
+    document.getElementById('sourceText').addEventListener('input', function() {
+      const count = this.value.length;
+      document.getElementById('charCount').textContent = count;
+      
+      if (count > 5000) {
+        this.value = this.value.substring(0, 5000);
+        document.getElementById('charCount').textContent = 5000;
+      }
+    });
+    
+    // Échanger les langues
+    function swapLanguages() {
+      const sourceLang = document.getElementById('sourceLang');
+      const targetLang = document.getElementById('targetLang');
+      const sourceText = document.getElementById('sourceText');
+      const targetText = document.getElementById('targetText');
+      
+      // Échanger les langues
+      const tempLang = sourceLang.value;
+      sourceLang.value = targetLang.value;
+      targetLang.value = tempLang;
+      
+      // Échanger les textes
+      const tempText = sourceText.value;
+      sourceText.value = targetText.value;
+      targetText.value = tempText;
+      
+      // Mettre à jour le compteur
+      document.getElementById('charCount').textContent = sourceText.value.length;
+    }
+    
+    // Traduire le texte
+    async function translate() {
+      const sourceText = document.getElementById('sourceText').value;
+      const sourceLang = document.getElementById('sourceLang').value;
+      const targetLang = document.getElementById('targetLang').value;
+      const translateBtn = document.getElementById('translateBtn');
+      const loading = document.getElementById('loading');
+      const errorMessage = document.getElementById('errorMessage');
+      
+      if (!sourceText.trim()) {
+        showError("Veuillez entrer du texte à traduire");
+        return;
+      }
+      
+      // Désactiver le bouton et afficher le chargement
+      translateBtn.disabled = true;
+      loading.classList.add('active');
+      errorMessage.classList.remove('active');
+      
+      try {
+        const response = await fetch('/api/translate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: new URLSearchParams({
+            text: sourceText,
+            source_lang: sourceLang,
+            target_lang: targetLang
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          showError(data.error);
+        } else {
+          document.getElementById('targetText').value = data.translated_text;
+          
+          // Mettre à jour les stats
+          translationCount++;
+          totalChars += sourceText.length;
+          document.getElementById('translationCount').textContent = translationCount;
+          document.getElementById('charCountTotal').textContent = totalChars;
+        }
+      } catch (error) {
+        showError("Erreur lors de la traduction: " + error.message);
+      } finally {
+        translateBtn.disabled = false;
+        loading.classList.remove('active');
+      }
+    }
+    
+    function showError(message) {
+      const errorMessage = document.getElementById('errorMessage');
+      errorMessage.textContent = message;
+      errorMessage.classList.add('active');
+      
+      setTimeout(() => {
+        errorMessage.classList.remove('active');
+      }, 5000);
+    }
+    
+    // Traduction avec Ctrl+Enter
+    document.getElementById('sourceText').addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key === 'Enter') {
+        translate();
+      }
+    });
+  </script>
+</body>
+</html>

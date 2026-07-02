@@ -1,0 +1,122 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📊 Rapports Mensuels de Lecture</h1>
+  
+  <!-- Sélecteur d'année -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Année:</label>
+    <select onchange="location.href='/monthly_reports?year=' + this.value" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+      <% [2024, 2023, 2022, 2021, 2020].each do |year| %>
+        <option value="<%= year %>" <%= @year == year ? 'selected' : '' %>><%= year %></option>
+      <% end %>
+    </select>
+  </div>
+  
+  <!-- Rapports par mois -->
+  <% month_names = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %>
+  
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <% @months.each do |month| %>
+      <% 
+        start_date = Date.new(@year, month, 1)
+        end_date = start_date.end_of_month
+        books_this_month = current_user.user_books.where(status: 'read')
+                                            .where('updated_at >= ? AND updated_at <= ?', start_date, end_date)
+        count = books_this_month.count
+        pages = books_this_month.sum { |ub| ub.book.page_count || 0 }
+        avg_rating = books_this_month.average(:rating)&.round(2) || 0
+        genres = books_this_month.joins(:book).group('books.genre').count
+      %>
+      
+      <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid <%= count > 0 ? '#43e97b' : '#ddd' %>;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h3 style="margin: 0;"><%= month_names[month - 1] %> <%= @year %></h3>
+          <span style="background: <%= count > 0 ? '#43e97b' : '#ddd' %>; color: white; padding: 5px 15px; border-radius: 15px; font-size: 14px;">
+            <%= count %> livre(s)
+          </span>
+        </div>
+        
+        <% if count > 0 %>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+            <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+              <div style="font-size: 24px; font-weight: bold; color: #667eea;"><%= count %></div>
+              <div style="font-size: 14px; color: #666;">Livres lus</div>
+            </div>
+            <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+              <div style="font-size: 24px; font-weight: bold; color: #764ba2;"><%= pages %></div>
+              <div style="font-size: 14px; color: #666;">Pages lues</div>
+            </div>
+            <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+              <div style="font-size: 24px; font-weight: bold; color: #f093fb;"><%= avg_rating %></div>
+              <div style="font-size: 14px; color: #666;">Note moyenne</div>
+            </div>
+            <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+              <div style="font-size: 24px; font-weight: bold; color: #43e97b;"><%= genres.count %></div>
+              <div style="font-size: 14px; color: #666;">Genres</div>
+            </div>
+          </div>
+          
+          <% if genres.any? %>
+            <div style="margin-top: 10px;">
+              <strong>Genres:</strong>
+              <% genres.each do |genre, g_count| %>
+                <span style="background: #e3f2fd; padding: 3px 10px; border-radius: 10px; margin-right: 5px; font-size: 12px;">
+                  <%= genre || 'Non classé' %> (<%= g_count %>)
+                </span>
+              <% end %>
+            </div>
+          <% end %>
+          
+          <% if books_this_month.any? %>
+            <div style="margin-top: 15px;">
+              <details>
+                <summary style="cursor: pointer; color: #667eea; font-weight: 600;">Voir les livres</summary>
+                <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
+                  <% books_this_month.limit(10).each do |ub| %>
+                    <div style="background: white; padding: 10px; border-radius: 5px; flex: 1; min-width: 200px;">
+                      <div style="font-weight: 600;"><%= ub.book.title %></div>
+                      <div style="font-size: 12px; color: #666;"><%= ub.book.author %></div>
+                      <div style="font-size: 12px; color: #666;">⭐ <%= ub.rating || 'N/A' %></div>
+                    </div>
+                  <% end %>
+                </div>
+              </details>
+            </div>
+          <% end %>
+        <% else %>
+          <p style="color: #666;">Aucune lecture ce mois-ci.</p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Résumé annuel -->
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-top: 30px;">
+    <h3 style="margin-bottom: 15px;">📈 Résumé annuel <%= @year %></h3>
+    <% 
+      total_books = current_user.user_books.where(status: 'read')
+                                           .where('updated_at >= ? AND updated_at <= ?', Date.new(@year, 1, 1), Date.new(@year, 12, 31))
+                                           .count
+      total_pages = current_user.user_books.where(status: 'read')
+                                           .where('updated_at >= ? AND updated_at <= ?', Date.new(@year, 1, 1), Date.new(@year, 12, 31))
+                                           .sum { |ub| ub.book.page_count || 0 }
+    %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+      <div style="text-align: center;">
+        <div style="font-size: 32px; font-weight: bold;"><%= total_books %></div>
+        <div style="opacity: 0.9;">Livres lus</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 32px; font-weight: bold;"><%= total_pages %></div>
+        <div style="opacity: 0.9;">Pages lues</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 32px; font-weight: bold;"><%= (total_books.to_f / 12).round(1) %></div>
+        <div style="opacity: 0.9;">Moyenne/mois</div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

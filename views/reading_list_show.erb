@@ -1,0 +1,72 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+    <div>
+      <h1 style="margin: 0;"><%= @reading_list.name %></h1>
+      <p style="color: #666; margin: 5px 0;">Par <%= @reading_list.user.username %></p>
+      <% if @reading_list.description %>
+        <p style="color: #666; margin: 10px 0;"><%= @reading_list.description %></p>
+      <% end %>
+    </div>
+    <div style="text-align: right;">
+      <% if @reading_list.user_id == current_user.id %>
+        <form method="POST" action="/reading_lists/<%= @reading_list.id %>/delete" style="display: inline;">
+          <button type="submit" class="btn btn-secondary" style="background: #dc3545; color: white;">🗑️ Supprimer</button>
+        </form>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Formulaire pour ajouter un livre (seulement pour le propriétaire) -->
+  <% if @reading_list.user_id == current_user.id %>
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+      <h3 style="margin: 0 0 15px 0;">Ajouter un livre</h3>
+      <form action="/reading_lists/<%= @reading_list.id %>/add_book" method="post">
+        <div class="form-group">
+          <label for="book_id">Sélectionner un livre</label>
+          <select id="book_id" name="book_id" required>
+            <option value="">Choisir un livre...</option>
+            <% Book.all.each do |book| %>
+              <% unless @reading_list.books.include?(book) %>
+                <option value="<%= book.id %>"><%= book.title %> - <%= book.author %></option>
+              <% end %>
+            <% end %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+      </form>
+    </div>
+  <% end %>
+  
+  <!-- Liste des livres dans la liste de lecture -->
+  <h3 style="margin-bottom: 20px;">Livres dans cette liste (<%= @reading_list.books.count %>)</h3>
+  
+  <% if @reading_list.books.any? %>
+    <div class="grid">
+      <% @reading_list.books.each do |book| %>
+        <div class="book-card">
+          <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #764ba2; color: white;">
+            📚
+          </div>
+          <div class="book-title"><%= book.title %></div>
+          <div class="book-author"><%= book.author %></div>
+          
+          <% if @reading_list.user_id == current_user.id %>
+            <form method="POST" action="/reading_lists/<%= @reading_list.id %>/remove_book" style="margin-top: 10px;">
+              <input type="hidden" name="book_id" value="<%= book.id %>">
+              <button type="submit" class="btn btn-secondary" style="width: 100%; background: #dc3545; color: white;">Retirer</button>
+            </form>
+          <% else %>
+            <a href="/books/<%= book.id %>" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">Voir détails</a>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666;">Cette liste est vide.</p>
+      <% if @reading_list.user_id == current_user.id %>
+        <p style="color: #666;">Ajoutez des livres pour commencer!</p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

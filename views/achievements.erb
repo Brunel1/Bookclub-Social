@@ -1,0 +1,75 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🏆 Succès Cachés</h1>
+  
+  <p style="color: #666; margin-bottom: 30px;">Débloquez des succès cachés en accomplissant des défis spéciaux!</p>
+  
+  <!-- Succès débloqués -->
+  <h2 style="margin-bottom: 20px;">✅ Succès débloqués (<%= @user_achievements.count %>)</h2>
+  
+  <% if @user_achievements.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 40px;">
+      <% @user_achievements.each do |achievement| %>
+        <%
+          user_achievement = current_user.user_hidden_achievements.find_by(hidden_achievement: achievement)
+        %>
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 style="margin: 0; font-size: 24px;"><%= achievement.icon %> <%= achievement.name %></h3>
+              <p style="margin: 5px 0 0 0; opacity: 0.9;"><%= achievement.description %></p>
+              <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.8;">
+                Débloqué le <%= user_achievement.unlocked_at.strftime('%d/%m/%Y') %>
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 24px; font-weight: bold;">+<%= achievement.xp_reward %> XP</span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; margin-bottom: 40px;">
+      <p style="color: #666;">Vous n'avez pas encore débloqué de succès cachés.</p>
+      <p style="color: #666;">Continuez à lire et à participer pour en débloquer!</p>
+    </div>
+  <% end %>
+  
+  <!-- Succès à débloquer -->
+  <h2 style="margin-bottom: 20px;">🔒 Succès à débloquer</h2>
+  
+  <%
+    locked_achievements = @all_achievements.reject { |a| @user_achievements.include?(a) }
+  %>
+  
+  <% if locked_achievements.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% locked_achievements.each do |achievement| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 style="margin: 0;"><%= achievement.icon %> <%= achievement.is_hidden ? '???' : achievement.name %></h3>
+              <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
+                <% if achievement.is_hidden %>
+                  ??? (succès caché)
+                <% else %>
+                  <%= achievement.description %>
+                <% end %>
+              </p>
+              <p style="color: #666; font-size: 14px; margin: 10px 0 0 0;">
+                Récompense: +<%= achievement.xp_reward %> XP
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 24px;">🔒</span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666;">🎉 Vous avez débloqué tous les succès!</p>
+    </div>
+  <% end %>
+</div>

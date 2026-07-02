@@ -1,0 +1,72 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">👥 Mes Amis</h1>
+  
+  <!-- Demandes d'amitié en attente -->
+  <% if @pending_requests.any? %>
+    <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #ffc107;">
+      <h3 style="margin: 0 0 15px 0;">Demandes d'amitié en attente (<%= @pending_requests.count %>)</h3>
+      <% @pending_requests.each do |friendship| %>
+        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <strong><%= friendship.user.username %></strong>
+            <p style="color: #666; margin: 5px 0 0 0; font-size: 14px;"><%= friendship.user.email %></p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <form method="POST" action="/friends/<%= friendship.id %>/accept" style="display: inline;">
+              <button type="submit" class="btn btn-primary" style="padding: 8px 15px;">✓ Accepter</button>
+            </form>
+            <form method="POST" action="/friends/<%= friendship.id %>/reject" style="display: inline;">
+              <button type="submit" class="btn btn-secondary" style="padding: 8px 15px;">✗ Rejeter</button>
+            </form>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <!-- Mes amis -->
+  <h3 style="margin-bottom: 15px;">Mes Amis (<%= @friends.count %>)</h3>
+  
+  <% if @friends.any? %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+      <% @friends.each do |friend| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center;">
+          <div style="width: 60px; height: 60px; background: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 15px;">
+            👤
+          </div>
+          <h4 style="margin: 0 0 5px 0;"><%= friend.username %></h4>
+          <p style="color: #666; font-size: 14px; margin: 0 0 15px 0;"><%= friend.email %></p>
+          <p style="color: #666; font-size: 14px; margin: 0 0 15px 0;">
+            Niveau <%= friend.level %> - <%= friend.level_title %>
+          </p>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <a href="/users/<%= friend.id %>" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;">Voir profil</a>
+            <a href="/messages/<%= friend.id %>" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;">Message</a>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666; margin-bottom: 20px;">Vous n'avez pas encore d'amis.</p>
+      <a href="/book_clubs" class="btn btn-primary">Découvrir des clubs pour rencontrer des lecteurs</a>
+    </div>
+  <% end %>
+  
+  <!-- Demandes envoyées -->
+  <% if @sent_requests.any? %>
+    <div style="margin-top: 30px;">
+      <h3 style="margin-bottom: 15px;">Demandes envoyées (<%= @sent_requests.count %>)</h3>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <% @sent_requests.each do |friendship| %>
+          <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong><%= friendship.friend.username %></strong>
+              <span style="color: #666; font-size: 14px; margin-left: 10px;">- En attente</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

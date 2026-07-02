@@ -1,0 +1,42 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🔖 Mes marque-pages</h1>
+  
+  <% if @bookmarks.any? %>
+    <div class="grid">
+      <% @bookmarks.each do |bookmark| %>
+        <div class="book-card">
+          <div class="book-cover" style="display: flex; align-items: center; justify-content: center; background: #667eea; color: white;">
+            📖
+          </div>
+          <div class="book-title"><%= bookmark.book.title %></div>
+          <div class="book-author"><%= bookmark.book.author %></div>
+          
+          <% if bookmark.page_number %>
+            <div style="margin-top: 10px; color: #666;">
+              📄 Page <%= bookmark.page_number %>
+            </div>
+          <% end %>
+          
+          <% if bookmark.note %>
+            <div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 14px;">
+              💭 <%= bookmark.note %>
+            </div>
+          <% end %>
+          
+          <div style="margin-top: 15px; display: flex; gap: 10px;">
+            <a href="/books/<%= bookmark.book.id %>" class="btn btn-primary" style="flex: 1; text-align: center;">Voir</a>
+            <form method="POST" action="/books/<%= bookmark.book.id %>/unbookmark" style="flex: 1;">
+              <button type="submit" class="btn btn-secondary" style="width: 100%;">🗑️</button>
+            </form>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; color: #666;">
+      <p style="font-size: 48px; margin-bottom: 20px;">🔖</p>
+      <p>Vous n'avez pas encore de marque-pages.</p>
+      <p>Ajoutez des marque-pages sur vos livres préférés pour les retrouver facilement!</p>
+    </div>
+  <% end %>
+</div>

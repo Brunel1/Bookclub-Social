@@ -1,0 +1,100 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🏆 Défis Hebdomadaires</h1>
+  
+  <p style="color: #666; margin-bottom: 30px;">Relevez des défis chaque semaine pour gagner des XP supplémentaires!</p>
+  
+  <!-- Défis actifs de la semaine -->
+  <h2 style="margin-bottom: 20px;">📅 Défis de cette semaine</h2>
+  
+  <% if @active_challenges.any? %>
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px;">
+      <% @active_challenges.each do |challenge| %>
+        <%
+          user_challenge = @user_challenges.find_by(weekly_challenge: challenge)
+          joined = user_challenge.present?
+        %>
+        
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+            <div>
+              <h3 style="margin: 0; font-size: 24px;"><%= challenge.title %></h3>
+              <p style="opacity: 0.9; margin: 5px 0 0 0;">
+                <%= challenge.challenge_type == 'reading' ? '📚 Lecture' : challenge.challenge_type == 'quiz' ? '🎯 Quiz' : '👥 Social' %>
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 24px; font-weight: bold;">+<%= challenge.xp_reward %> XP</span>
+            </div>
+          </div>
+          
+          <p style="margin: 0 0 20px 0; line-height: 1.6;"><%= challenge.description %></p>
+          
+          <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            <p style="margin: 0;">Objectif: <%= challenge.target_value %></p>
+            <p style="margin: 5px 0 0 0; font-size: 14px;">
+              Du <%= challenge.start_date&.strftime('%d/%m/%Y') || 'Maintenant' %> au <%= challenge.end_date&.strftime('%d/%m/%Y') || 'Fin de semaine' %>
+            </p>
+          </div>
+          
+          <% if joined %>
+            <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span>Progression</span>
+                <span><%= user_challenge.progress %>/<%= challenge.target_value %></span>
+              </div>
+              <div style="background: rgba(0, 0, 0, 0.2); height: 10px; border-radius: 5px; overflow: hidden;">
+                <div style="background: white; height: 100%; width: <%= user_challenge.progress_percentage %>%; transition: width 0.3s;"></div>
+              </div>
+              <p style="margin: 10px 0 0 0; font-size: 14px;">
+                <% if user_challenge.completed %>
+                  ✅ Complété le <%= user_challenge.completed_at.strftime('%d/%m/%Y') %>
+                <% else %>
+                  ⏳ En cours
+                <% end %>
+              </p>
+            </div>
+          <% else %>
+            <form method="POST" action="/challenges/<%= challenge.id %>/join" style="margin-top: 15px;">
+              <button type="submit" class="btn" style="background: white; color: #667eea; width: 100%;">Rejoindre le défi</button>
+            </form>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; margin-bottom: 40px;">
+      <p style="color: #666;">Aucun défi actif cette semaine.</p>
+      <p style="color: #666;">Revenez bientôt pour de nouveaux défis!</p>
+    </div>
+  <% end %>
+  
+  <!-- Défis complétés par l'utilisateur -->
+  <h2 style="margin-bottom: 20px;">✅ Mes défis complétés</h2>
+  
+  <%
+    completed_challenges = @user_challenges.where(completed: true).includes(:weekly_challenge)
+  %>
+  
+  <% if completed_challenges.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% completed_challenges.each do |user_challenge| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #28a745;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h4 style="margin: 0;"><%= user_challenge.weekly_challenge.title %></h4>
+              <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
+                Complété le <%= user_challenge.completed_at.strftime('%d/%m/%Y') %>
+              </p>
+            </div>
+            <span style="font-size: 24px;">+<%= user_challenge.weekly_challenge.xp_reward %> XP</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666;">Vous n'avez pas encore complété de défis.</p>
+      <p style="color: #666;">Rejoignez votre premier défi pour commencer!</p>
+    </div>
+  <% end %>
+</div>

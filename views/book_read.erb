@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= @book.title %> - Mode Lecture</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Georgia, serif;
+      line-height: 1.8;
+      color: #333;
+      background: #f5f5f5;
+    }
+    
+    .reader-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      background: white;
+      min-height: 100vh;
+    }
+    
+    .reader-header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    .reader-header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    
+    .reader-header p {
+      color: #666;
+      font-style: italic;
+    }
+    
+    .reader-content {
+      font-size: 18px;
+      text-align: justify;
+    }
+    
+    .reader-content p {
+      margin-bottom: 20px;
+      text-indent: 2em;
+    }
+    
+    .reader-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .reader-controls button {
+      padding: 10px 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .reader-controls button:hover {
+      background: #764ba2;
+    }
+    
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #667eea;
+      text-decoration: none;
+    }
+    
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="reader-container">
+    <a href="/books/<%= @book.id %>" class="back-link">← Retour au livre</a>
+    
+    <div class="reader-header">
+      <h1><%= @book.title %></h1>
+      <p>par <%= @book.author %></p>
+    </div>
+    
+    <div class="reader-content">
+      <% if @book.synopsis %>
+        <p><%= @book.synopsis %></p>
+      <% else %>
+        <p>Le contenu du livre sera affiché ici. Ce mode de lecture simplifié est conçu pour offrir une expérience de lecture optimale sans distractions.</p>
+        <p>Vous pouvez ajuster la taille du texte et le contraste en utilisant les contrôles en bas à droite de l'écran.</p>
+        <p>Profitez de votre lecture!</p>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="reader-controls">
+    <button onclick="changeFontSize(1)">A+</button>
+    <button onclick="changeFontSize(-1)">A-</button>
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+  
+  <script>
+    let currentFontSize = 18;
+    let isDarkMode = false;
+    
+    function changeFontSize(delta) {
+      currentFontSize += delta;
+      if (currentFontSize < 12) currentFontSize = 12;
+      if (currentFontSize > 32) currentFontSize = 32;
+      
+      document.querySelector('.reader-content').style.fontSize = currentFontSize + 'px';
+    }
+    
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      
+      if (isDarkMode) {
+        document.body.style.background = '#1a1a1a';
+        document.body.style.color = '#e0e0e0';
+        document.querySelector('.reader-container').style.background = '#2d2d2d';
+      } else {
+        document.body.style.background = '#f5f5f5';
+        document.body.style.color = '#333';
+        document.querySelector('.reader-container').style.background = 'white';
+      }
+    }
+  </script>
+</body>
+</html>

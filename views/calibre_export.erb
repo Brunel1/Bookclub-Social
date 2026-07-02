@@ -1,0 +1,60 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📚 Export vers Calibre</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📤 Exporter votre bibliothèque</h3>
+    <p style="margin-bottom: 15px; color: #666;">
+      Exportez votre bibliothèque BookClub Manager au format compatible avec Calibre pour l'importer dans votre logiciel de gestion de livres.
+    </p>
+    
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+      <a href="/library/export/calibre" class="btn btn-primary" download="library_export.json">📥 Télécharger l'export JSON</a>
+    </div>
+  </div>
+  
+  <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin-bottom: 10px;">ℹ️ Format d'export</h4>
+    <ul style="margin-left: 20px; color: #666;">
+      <li>Format JSON compatible avec Calibre</li>
+      <li>Inclut: titre, auteur(s), ISBN, date de publication, genre, nombre de pages, synopsis</li>
+      <li>Peut être importé directement dans Calibre via le plugin d'import JSON</li>
+    </ul>
+  </div>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h4 style="margin-bottom: 10px;">📋 Statistiques de votre bibliothèque</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px;">
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; font-weight: bold; color: #667eea;"><%= current_user.books.count %></div>
+        <div style="font-size: 14px; color: #666;">Livres totaux</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; font-weight: bold; color: #764ba2;"><%= current_user.user_books.where(status: 'read').count %></div>
+        <div style="font-size: 14px; color: #666;">Livres lus</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; font-weight: bold; color: #f093fb;"><%= current_user.user_books.where(status: 'reading').count %></div>
+        <div style="font-size: 14px; color: #666;">En cours</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; font-weight: bold; color: #43e97b;"><%= current_user.user_books.where(status: 'to_read').count %></div>
+        <div style="font-size: 14px; color: #666;">À lire</div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #ff9800;">
+    <h4 style="margin-bottom: 10px;">📖 Instructions d'import dans Calibre</h4>
+    <ol style="margin-left: 20px; color: #666;">
+      <li>Téléchargez le fichier JSON exporté</li>
+      <li>Ouvrez Calibre</li>
+      <li>Allez dans Fichier > Importer > Importer depuis un fichier</li>
+      <li>Sélectionnez le fichier JSON téléchargé</li>
+      <li>Les seront ajoutés à votre bibliothèque Calibre</li>
+    </ol>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

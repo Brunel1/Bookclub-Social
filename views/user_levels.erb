@@ -1,0 +1,115 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🏆 Niveaux & Avantages</h1>
+  
+  <!-- Niveau actuel -->
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; text-align: center;">
+    <div style="font-size: 64px; margin-bottom: 10px;">⭐</div>
+    <h2 style="margin: 0 0 10px 0;">Niveau <%= current_user.calculate_level %></h2>
+    <p style="margin: 0 0 20px 0; font-size: 24px; opacity: 0.9;"><%= current_user.level_title %></p>
+    
+    <div style="background: rgba(255, 255, 255, 0.2); height: 20px; border-radius: 10px; overflow: hidden; margin-bottom: 15px;">
+      <div style="background: white; height: 100%; width: <%= current_user.level_progress %>%; transition: width 0.5s ease;"></div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; font-size: 14px; opacity: 0.9;">
+      <span><%= current_user.xp %> XP</span>
+      <span><%= current_user.level_progress %>% vers niveau <%= current_user.calculate_level + 1 %></span>
+    </div>
+  </div>
+  
+  <!-- XP nécessaire pour le prochain niveau -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📊 Progression</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;"><%= current_user.xp %></div>
+        <div style="font-size: 14px; color: #666;">XP total</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #764ba2;"><%= current_user.xp_for_next_level %></div>
+        <div style="font-size: 14px; color: #666;">XP pour niveau suivant</div>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 24px; font-weight: bold; color: #f093fb;"><%= current_user.xp_for_next_level - current_user.xp %></div>
+        <div style="font-size: 14px; color: #666;">XP restant</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Avantages débloqués -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🎁 Vos avantages débloqués</h3>
+    
+    <% if current_user.unlocked_perks.any? %>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <% current_user.unlocked_perks.each do |perk| %>
+          <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 15px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 24px; margin-bottom: 5px;">✓</div>
+            <div style="font-weight: 600;"><%= perk %></div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Aucun avantage débloqué pour le moment.</p>
+    <% end %>
+  </div>
+  
+  <!-- Avantages à venir -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🔓 Avantages à venir</h3>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 3 ? 1 : 0.5 %>;">
+        <span>Création de clubs de lecture</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 3 ? '#43e97b' : '#999' %>;">Niveau 3 <%= current_user.calculate_level >= 3 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 5 ? 1 : 0.5 %>;">
+        <span>Recommandations avancées</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 5 ? '#43e97b' : '#999' %>;">Niveau 5 <%= current_user.calculate_level >= 5 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 10 ? 1 : 0.5 %>;">
+        <span>Badge exclusif</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 10 ? '#43e97b' : '#999' %>;">Niveau 10 <%= current_user.calculate_level >= 10 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 15 ? 1 : 0.5 %>;">
+        <span>Accès aux défis entre amis</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 15 ? '#43e97b' : '#999' %>;">Niveau 15 <%= current_user.calculate_level >= 15 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 20 ? 1 : 0.5 %>;">
+        <span>Thèmes personnalisés</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 20 ? '#43e97b' : '#999' %>;">Niveau 20 <%= current_user.calculate_level >= 20 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 30 ? 1 : 0.5 %>;">
+        <span>Priorité dans les recherches</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 30 ? '#43e97b' : '#999' %>;">Niveau 30 <%= current_user.calculate_level >= 30 ? '✓' : '🔒' %></span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border-radius: 8px; opacity: <%= current_user.calculate_level >= 50 ? 1 : 0.5 %>;">
+        <span>Accès API</span>
+        <span style="font-weight: bold; color: <%= current_user.calculate_level >= 50 ? '#43e97b' : '#999' %>;">Niveau 50 <%= current_user.calculate_level >= 50 ? '✓' : '🔒' %></span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Comment gagner de l'XP -->
+  <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin-bottom: 15px;">💡 Comment gagner de l'XP?</h4>
+    <ul style="margin-left: 20px; color: #666;">
+      <li>Lire un livre: +50 XP</li>
+      <li>Écrire une critique: +20 XP</li>
+      <li>Rejoindre un club: +10 XP</li>
+      <li>Participer à un quiz: +15 XP</li>
+      <li>Ajouter un ami: +5 XP</li>
+      <li>Streak de lecture: +10 XP/jour</li>
+    </ul>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

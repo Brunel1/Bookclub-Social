@@ -1,0 +1,825 @@
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="welcome-section">
+      <h1 class="welcome-title">
+        <span class="welcome-icon">👋</span>
+        <span>Bienvenue, <%= @user.username %>!</span>
+      </h1>
+      <p class="welcome-subtitle">Voici votre dashboard personnel</p>
+    </div>
+  </div>
+  
+  <!-- Section Gamification - Niveau et XP -->
+  <div class="gamification-card">
+    <div class="gamification-header">
+      <div class="level-info">
+        <h2 class="level-title"><%= @user.level_title %></h2>
+        <p class="level-number">Niveau <%= @user.level %></p>
+      </div>
+      <div class="xp-info">
+        <div class="xp-value"><%= @user.xp %> XP</div>
+        <div class="xp-next">Prochain niveau: <%= @user.xp_for_next_level %> XP</div>
+      </div>
+    </div>
+    
+    <!-- Barre de progression -->
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: <%= @user.level_progress %>%;"></div>
+      </div>
+      <div class="progress-text"><%= @user.level_progress %>%</div>
+    </div>
+  </div>
+  
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper books-icon">
+        <span class="stat-icon">📚</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number"><%= @user.user_books.where(status: 'read').count %></div>
+        <div class="stat-label">Livres lus</div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon-wrapper clubs-icon">
+        <span class="stat-icon">👥</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number"><%= @memberships.count %></div>
+        <div class="stat-label">Clubs rejoints</div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon-wrapper badges-icon">
+        <span class="stat-icon">🏆</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number"><%= @badges.count %></div>
+        <div class="stat-label">Badges obtenus</div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon-wrapper quiz-icon">
+        <span class="stat-icon">🎯</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number"><%= @user.quiz_attempts.sum(:score) %></div>
+        <div class="stat-label">Points Quiz</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Actions rapides -->
+  <div class="actions-section">
+    <a href="/reading_stats" class="action-btn">
+      <span class="action-icon">📊</span>
+      <span>Voir mes statistiques</span>
+      <span class="action-arrow">→</span>
+    </a>
+    <a href="/library/export" class="action-btn">
+      <span class="action-icon">📤</span>
+      <span>Exporter ma bibliothèque</span>
+      <span class="action-arrow">→</span>
+    </a>
+    <a href="/settings/theme" class="action-btn">
+      <span class="action-icon">🎨</span>
+      <span>Paramètres de thème</span>
+      <span class="action-arrow">→</span>
+    </a>
+  </div>
+  
+  <!-- Importer bibliothèque -->
+  <div class="import-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">📥</span>
+        <span>Importer une bibliothèque</span>
+      </h2>
+      <p class="section-subtitle">Importez vos livres depuis un fichier JSON</p>
+    </div>
+    
+    <form action="/library/import" method="post" class="import-form">
+      <div class="form-group">
+        <label for="library_data">
+          <span class="label-icon">📄</span>
+          Données JSON de la bibliothèque
+        </label>
+        <textarea id="library_data" name="library_data" rows="5" placeholder='[{"title": "Titre", "author": "Auteur", "genre": "Genre", "publication_year": 2020, "synopsis": "Description", "rating": 5, "status": "read"}]'></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <span class="btn-icon">📥</span>
+        <span>Importer</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="dashboard-content">
+  <!-- Badges -->
+  <div class="content-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">🏆</span>
+        <span>Mes Badges</span>
+      </h2>
+    </div>
+    
+    <% if @badges.any? %>
+      <div class="badges-grid">
+        <% @badges.each do |badge| %>
+          <div class="badge-item">
+            <span class="badge-emoji">🏆</span>
+            <span class="badge-name"><%= badge.name %></span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <span class="empty-icon">🏆</span>
+        <p class="empty-text">Pas encore de badges. Continuez à lire pour en débloquer!</p>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Lectures -->
+  <div class="content-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">📚</span>
+        <span>Mes Lectures</span>
+      </h2>
+    </div>
+    
+    <% if @user_books.any? %>
+      <div class="books-grid">
+        <% @user_books.each do |user_book| %>
+          <div class="book-card">
+            <div class="book-cover">
+              <span class="cover-icon">📖</span>
+            </div>
+            <div class="book-info">
+              <h3 class="book-title"><%= user_book.book.title %></h3>
+              <p class="book-author"><%= user_book.book.author %></p>
+              <div class="book-status">
+                <span class="status-badge"><%= user_book.status %></span>
+              </div>
+              <% if user_book.rating %>
+                <div class="book-rating">
+                  <% user_book.rating.times do %>
+                    <span class="star filled">★</span>
+                  <% end %>
+                </div>
+              <% end %>
+              <a href="/books/<%= user_book.book.id %>" class="btn btn-primary btn-sm">
+                <span>Voir détails</span>
+                <span class="btn-arrow">→</span>
+              </a>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <span class="empty-icon">📚</span>
+        <p class="empty-text">Vous n'avez pas encore ajouté de livres à votre liste.</p>
+        <a href="/books" class="btn btn-primary">Parcourir les livres</a>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Clubs -->
+  <div class="content-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">👥</span>
+        <span>Mes Clubs de Lecture</span>
+      </h2>
+    </div>
+    
+    <% if @memberships.any? %>
+      <div class="clubs-grid">
+        <% @memberships.each do |membership| %>
+          <div class="club-card">
+            <div class="club-icon">
+              <span class="icon-emoji">📚</span>
+            </div>
+            <div class="club-info">
+              <h3 class="club-name"><%= membership.book_club.name %></h3>
+              <p class="club-description"><%= membership.book_club.description %></p>
+              <div class="club-role">
+                <span class="role-badge"><%= membership.role %></span>
+              </div>
+              <a href="/book_clubs/<%= membership.book_club.id %>" class="btn btn-primary btn-sm">
+                <span>Voir le club</span>
+                <span class="btn-arrow">→</span>
+              </a>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <span class="empty-icon">👥</span>
+        <p class="empty-text">Vous n'avez pas encore rejoint de club de lecture.</p>
+        <a href="/book_clubs" class="btn btn-primary">Découvrir les clubs</a>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+.dashboard-page {
+  padding: 40px 20px;
+}
+
+.dashboard-header {
+  margin-bottom: 40px;
+}
+
+.welcome-section {
+  text-align: center;
+}
+
+.welcome-title {
+  font-size: 42px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+}
+
+.welcome-icon {
+  font-size: 48px;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.welcome-subtitle {
+  font-size: 20px;
+  color: #666;
+  margin-bottom: 0;
+}
+
+.gamification-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 40px;
+  color: white;
+  box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.gamification-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.gamification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.level-info h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.level-number {
+  font-size: 16px;
+  opacity: 0.9;
+  margin-bottom: 0;
+}
+
+.xp-info {
+  text-align: right;
+}
+
+.xp-value {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.xp-next {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-bottom: 0;
+}
+
+.progress-section {
+  position: relative;
+  z-index: 1;
+}
+
+.progress-bar {
+  background: rgba(255, 255, 255, 0.3);
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  background: white;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+.progress-text {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+}
+
+.stat-card:hover::before {
+  transform: scaleX(1);
+}
+
+.stat-icon-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.books-icon {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.clubs-icon {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.badges-icon {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.quiz-icon {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 600;
+}
+
+.actions-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 2px solid rgba(102, 126, 234, 0.1);
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+}
+
+.action-btn:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+}
+
+.action-icon {
+  font-size: 24px;
+}
+
+.action-arrow {
+  margin-left: auto;
+  transition: transform 0.3s ease;
+}
+
+.action-btn:hover .action-arrow {
+  transform: translateX(5px);
+}
+
+.import-section {
+  background: white;
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.import-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.title-icon {
+  font-size: 28px;
+}
+
+.section-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 0;
+}
+
+.import-form {
+  max-width: 600px;
+}
+
+.form-group {
+  margin-bottom: 24px;
+}
+
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.label-icon {
+  font-size: 18px;
+}
+
+.form-group textarea {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  background: white;
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-arrow {
+  transition: transform 0.3s ease;
+}
+
+.btn-primary:hover .btn-arrow {
+  transform: translateX(5px);
+}
+
+.dashboard-content {
+  display: grid;
+  gap: 40px;
+}
+
+.content-section {
+  background: white;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.badges-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 20px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.badge-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.badge-emoji {
+  font-size: 20px;
+}
+
+.badge-name {
+  font-size: 14px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.books-grid,
+.clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.book-card,
+.club-card {
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.book-card:hover,
+.club-card:hover {
+  background: white;
+  border-color: #667eea;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+.book-cover,
+.club-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+  color: white;
+}
+
+.book-info,
+.club-info {
+  flex: 1;
+}
+
+.book-title,
+.club-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.book-author,
+.club-description {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.book-status,
+.club-role {
+  margin-bottom: 12px;
+}
+
+.status-badge,
+.role-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.book-rating {
+  margin-bottom: 12px;
+}
+
+.star {
+  font-size: 16px;
+  color: #ddd;
+}
+
+.star.filled {
+  color: #fbbf24;
+}
+
+.btn-sm {
+  padding: 10px 20px;
+  font-size: 14px;
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .actions-section {
+    grid-template-columns: 1fr;
+  }
+  
+  .books-grid,
+  .clubs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding: 24px 16px;
+  }
+  
+  .welcome-title {
+    font-size: 32px;
+  }
+  
+  .welcome-icon {
+    font-size: 36px;
+  }
+  
+  .gamification-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  
+  .xp-info {
+    text-align: center;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .books-grid,
+  .clubs-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .content-section {
+    padding: 24px;
+  }
+}
+</style>

@@ -1,0 +1,64 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🎧 Intégration Audible</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🔗 Connecter votre compte Audible</h3>
+    <p style="margin-bottom: 15px; color: #666;">
+      Connectez votre compte Audible pour importer votre bibliothèque d'audiobooks et synchroniser vos écoutes.
+    </p>
+    
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+      <form method="POST" action="/integrations/audible/import">
+        <button type="submit" class="btn btn-primary">📥 Importer depuis Audible</button>
+      </form>
+    </div>
+  </div>
+  
+  <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin-bottom: 10px;">ℹ️ Fonctionnalités</h4>
+    <ul style="margin-left: 20px; color: #666;">
+      <li>Import de votre bibliothèque d'audiobooks</li>
+      <li>Synchronisation de votre progression d'écoute</li>
+      <li>Notes et critiques sur les audiobooks</li>
+      <li>Recommandations basées sur vos écoutes</li>
+    </ul>
+  </div>
+  
+  <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #ff9800;">
+    <h4 style="margin-bottom: 10px;">⚠️ Note</h4>
+    <p style="color: #666;">
+      Cette intégration est actuellement en mode simulation. Dans une version de production, 
+      vous devrez vous authentifier avec votre compte Amazon/Audible via OAuth.
+    </p>
+  </div>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h4 style="margin-bottom: 10px;">🎯 Avantages de l'intégration</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; margin-bottom: 10px;">📚</div>
+        <div style="font-weight: 600;">Bibliothèque unifiée</div>
+        <p style="font-size: 12px; color: #666;">Livres et audiobooks au même endroit</p>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; margin-bottom: 10px;">⏱️</div>
+        <div style="font-weight: 600;">Temps d'écoute</div>
+        <p style="font-size: 12px; color: #666;">Suivez votre temps d'écoute total</p>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; margin-bottom: 10px;">🎙️</div>
+        <div style="font-weight: 600;">Narrateurs favoris</div>
+        <p style="font-size: 12px; color: #666;">Découvrez vos narrateurs préférés</p>
+      </div>
+      <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+        <div style="font-size: 32px; margin-bottom: 10px;">🔄</div>
+        <div style="font-weight: 600;">Synchronisation</div>
+        <p style="font-size: 12px; color: #666;">Progression synchronisée en temps réel</p>
+      </div>
+    </div>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

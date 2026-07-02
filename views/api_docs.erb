@@ -1,0 +1,144 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📚 API REST Publique</h1>
+  
+  <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin-bottom: 10px;">ℹ️ Informations</h4>
+    <p style="color: #666; margin: 0;">L'API BookClub Manager permet d'accéder aux données de la plateforme. Toutes les requêtes retournent du JSON.</p>
+  </div>
+  
+  <!-- Endpoints -->
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <!-- GET /api/v1/books -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0;">GET /api/v1/books</h3>
+        <span style="background: #43e97b; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px;">Public</span>
+      </div>
+      <p style="color: #666; margin-bottom: 15px;">Liste des livres (limité à 50)</p>
+      
+      <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 14px;">
+        <div style="color: #66d9ef;">GET</div> /api/v1/books
+      </div>
+      
+      <div style="margin-top: 15px;">
+        <strong>Response:</strong>
+        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "Le Petit Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "genre": "Fiction",
+      "publication_year": 1943,
+      "page_count": 96
+    }
+  ],
+  "count": 1
+}</pre>
+      </div>
+    </div>
+    
+    <!-- GET /api/v1/books/:id -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0;">GET /api/v1/books/:id</h3>
+        <span style="background: #43e97b; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px;">Public</span>
+      </div>
+      <p style="color: #666; margin-bottom: 15px;">Détails d'un livre spécifique</p>
+      
+      <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 14px;">
+        <div style="color: #66d9ef;">GET</div> /api/v1/books/1
+      </div>
+      
+      <div style="margin-top: 15px;">
+        <strong>Response:</strong>
+        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">
+{
+  "id": 1,
+  "title": "Le Petit Prince",
+  "author": "Antoine de Saint-Exupéry",
+  "genre": "Fiction",
+  "publication_year": 1943,
+  "page_count": 96,
+  "synopsis": "Un petit prince voyage de planète en planète...",
+  "isbn": "978-2070408306"
+}</pre>
+      </div>
+    </div>
+    
+    <!-- GET /api/v1/books/search -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0;">GET /api/v1/books/search</h3>
+        <span style="background: #43e97b; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px;">Public</span>
+      </div>
+      <p style="color: #666; margin-bottom: 15px;">Rechercher des livres par titre ou auteur</p>
+      
+      <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 14px;">
+        <div style="color: #66d9ef;">GET</div> /api/v1/books/search?q=prince
+      </div>
+      
+      <div style="margin-top: 15px;">
+        <strong>Parameters:</strong>
+        <ul style="margin-left: 20px; color: #666;">
+          <li><code>q</code> (required): Terme de recherche</li>
+        </ul>
+        
+        <strong>Response:</strong>
+        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "Le Petit Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "genre": "Fiction"
+    }
+  ],
+  "count": 1
+}</pre>
+      </div>
+    </div>
+    
+    <!-- GET /api/v1/stats -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0;">GET /api/v1/stats</h3>
+        <span style="background: #43e97b; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px;">Public</span>
+      </div>
+      <p style="color: #666; margin-bottom: 15px;">Statistiques globales de la plateforme</p>
+      
+      <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 14px;">
+        <div style="color: #66d9ef;">GET</div> /api/v1/stats
+      </div>
+      
+      <div style="margin-top: 15px;">
+        <strong>Response:</strong>
+        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">
+{
+  "total_books": 15,
+  "total_users": 8,
+  "total_clubs": 3,
+  "total_reviews": 25
+}</pre>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Notes -->
+  <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-top: 30px; border-left: 4px solid #ff9800;">
+    <h4 style="margin-bottom: 10px;">📝 Notes</h4>
+    <ul style="margin-left: 20px; color: #666;">
+      <li>L'API est en version 1.0 (v1)</li>
+      <li>Rate limiting: 100 requêtes/heure par IP</li>
+      <li>Format de réponse: JSON</li>
+      <li>Encodage: UTF-8</li>
+      <li>Pour les endpoints authentifiés, utilisez votre token API (disponible pour les utilisateurs niveau 50+)</li>
+    </ul>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

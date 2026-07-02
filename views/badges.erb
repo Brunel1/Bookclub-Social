@@ -1,0 +1,47 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🏆 Système de Badges</h1>
+  <p style="margin-bottom: 20px; color: #666;">Gagnez des badges en participant activement à la communauté!</p>
+  
+  <div class="grid">
+    <% @badges.each do |badge| %>
+      <div class="book-card">
+        <div style="font-size: 48px; text-align: center; margin-bottom: 10px;">
+          <%= badge.icon_url || '🏆' %>
+        </div>
+        <div class="book-title"><%= badge.name %></div>
+        <p style="color: #666; margin: 10px 0;"><%= badge.description %></p>
+        <div style="margin-top: 10px;">
+          <span class="badge" style="background: #667eea;">
+            <%= badge.condition_type.humanize %>: <%= badge.condition_value %>
+          </span>
+        </div>
+        <% if logged_in? && current_user.badges.include?(badge) %>
+          <div style="margin-top: 15px; padding: 10px; background: #d4edda; border-radius: 5px; text-align: center; color: #28a745;">
+            ✓ Badge obtenu!
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if logged_in? %>
+  <div class="card">
+    <h2 style="margin-bottom: 20px;">Vos Badges</h2>
+    <% if current_user.badges.any? %>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <% current_user.badges.each do |badge| %>
+          <div style="padding: 15px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 24px;"><%= badge.icon_url || '🏆' %></span>
+            <div>
+              <div style="font-weight: bold;"><%= badge.name %></div>
+              <div style="font-size: 12px; opacity: 0.9;"><%= badge.user_badges.find_by(user: current_user).earned_at.strftime('%d/%m/%Y') %></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Vous n'avez pas encore obtenu de badges. Continuez à lire et à participer!</p>
+    <% end %>
+  </div>
+<% end %>

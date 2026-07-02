@@ -1,0 +1,46 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">📝 Créer un Quiz Personnalisé</h1>
+  
+  <form action="/custom_quizzes" method="post">
+    <div class="form-group">
+      <label for="title">Titre du quiz *</label>
+      <input type="text" id="title" name="title" required placeholder="Ex: Quiz sur Harry Potter">
+    </div>
+    
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" placeholder="Décrivez votre quiz..."></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="category">Catégorie</label>
+      <select id="category" name="category">
+        <option value="">Sélectionnez une catégorie</option>
+        <option value="littéraire">Littéraire</option>
+        <option value="classique">Classique</option>
+        <option value="contemporain">Contemporain</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="science-fiction">Science-fiction</option>
+        <option value="policier">Policier</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="difficulty">Difficulté (1-5)</label>
+      <input type="number" id="difficulty" name="difficulty" min="1" max="5" value="1">
+    </div>
+    
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="is_public" value="true">
+        Rendre ce quiz public
+      </label>
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Créer le quiz</button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/custom_quizzes" class="btn btn-secondary">Annuler</a>
+  </div>
+</div>

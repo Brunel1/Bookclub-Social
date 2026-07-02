@@ -1,0 +1,45 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">✏️ Modifier mon profil</h1>
+  
+  <form method="POST" action="/profile/update">
+    <div class="form-group">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" name="username" value="<%= current_user.username %>" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="<%= current_user.email %>" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="password">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+      <input type="password" id="password" name="password" placeholder="••••••••">
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+      <h3 style="margin-bottom: 15px;">📊 Statistiques actuelles</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+        <div style="text-align: center;">
+          <div style="font-size: 24px; font-weight: bold; color: #667eea;"><%= current_user.xp %></div>
+          <div style="font-size: 14px; color: #666;">XP</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 24px; font-weight: bold; color: #764ba2;"><%= current_user.level %></div>
+          <div style="font-size: 14px; color: #666;">Niveau</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 24px; font-weight: bold; color: #f093fb;"><%= current_user.current_streak %></div>
+          <div style="font-size: 14px; color: #666;">🔥 Streak</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 24px; font-weight: bold; color: #43e97b;"><%= current_user.best_streak %></div>
+          <div style="font-size: 14px; color: #666;">Meilleur streak</div>
+        </div>
+      </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+    <a href="/dashboard" class="btn btn-secondary" style="margin-left: 10px;">Annuler</a>
+  </form>
+</div>

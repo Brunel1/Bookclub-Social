@@ -1,0 +1,154 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🔍 Rechercher des livres en ligne</h1>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📚 Bibliothèque en ligne (Google Books)</h3>
+    <p style="margin-bottom: 15px; color: #666;">
+      Recherchez des livres dans la base de données Google Books et ajoutez-les à votre bibliothèque personnelle.
+    </p>
+    
+    <div style="display: flex; gap: 10px;">
+      <input type="text" 
+             id="searchQuery" 
+             placeholder="Titre, auteur, ISBN..." 
+             style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+      <button onclick="searchBooks()" class="btn btn-primary">🔍 Rechercher</button>
+    </div>
+  </div>
+  
+  <!-- Résultats de recherche -->
+  <div id="searchResults" style="display: none;">
+    <h3 style="margin-bottom: 15px;">📖 Résultats de recherche</h3>
+    <div id="booksList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;"></div>
+  </div>
+  
+  <!-- Message de chargement -->
+  <div id="loading" style="display: none; text-align: center; padding: 40px;">
+    <div style="font-size: 24px; margin-bottom: 10px;">⏳</div>
+    <p style="color: #666;">Recherche en cours...</p>
+  </div>
+  
+  <!-- Message d'erreur -->
+  <div id="errorMessage" style="display: none; background: #ffebee; padding: 20px; border-radius: 10px; border-left: 4px solid #f44336; margin-bottom: 20px;">
+    <p style="color: #c62828; margin: 0;">Erreur lors de la recherche. Veuillez réessayer.</p>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/books" class="btn btn-secondary">← Retour aux livres</a>
+  </div>
+</div>
+
+<script>
+  function searchBooks() {
+    const query = document.getElementById('searchQuery').value.trim();
+    if (!query) {
+      alert('Veuillez entrer un terme de recherche');
+      return;
+    }
+    
+    // Afficher le chargement
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('searchResults').style.display = 'none';
+    document.getElementById('errorMessage').style.display = 'none';
+    
+    // Appel à l'API
+    fetch(`/api/books/search?q=${encodeURIComponent(query)}`)
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('loading').style.display = 'none';
+        
+        if (data.length === 0) {
+          document.getElementById('errorMessage').innerHTML = '<p style="color: #c62828; margin: 0;">Aucun résultat trouvé pour cette recherche.</p>';
+          document.getElementById('errorMessage').style.display = 'block';
+          return;
+        }
+        
+        displayBooks(data);
+      })
+      .catch(error => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('errorMessage').innerHTML = '<p style="color: #c62828; margin: 0;">Erreur lors de la recherche. Veuillez réessayer.</p>';
+        document.getElementById('errorMessage').style.display = 'block';
+        console.error('Error:', error);
+      });
+  }
+  
+  function displayBooks(books) {
+    const booksList = document.getElementById('booksList');
+    booksList.innerHTML = '';
+    
+    books.forEach(book => {
+      const bookCard = document.createElement('div');
+      bookCard.style.background = '#f8f9fa';
+      bookCard.style.padding = '15px';
+      bookCard.style.borderRadius = '10px';
+      bookCard.style.border = '1px solid #ddd';
+      
+      const authors = Array.isArray(book.authors) ? book.authors.join(', ') : book.authors;
+      const categories = Array.isArray(book.categories) ? book.categories.join(', ') : book.categories;
+      
+      bookCard.innerHTML = `
+        <div style="display: flex; gap: 15px; margin-bottom: 10px;">
+          ${book.image_url ? `<img src="${book.image_url}" alt="${book.title}" style="width: 60px; height: 90px; object-fit: cover; border-radius: 5px;">` : '<div style="width: 60px; height: 90px; background: #ddd; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 24px;">📚</div>'}
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 5px 0; font-size: 14px;">${book.title}</h4>
+            <p style="margin: 0 0 5px 0; font-size: 12px; color: #666;">${authors}</p>
+            <p style="margin: 0 0 5px 0; font-size: 11px; color: #888;">${book.published_date} • ${book.page_count} pages</p>
+          </div>
+        </div>
+        ${book.description ? `<p style="font-size: 12px; color: #666; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">${book.description}</p>` : ''}
+        ${categories ? `<p style="font-size: 11px; color: #888; margin-bottom: 10px;"><strong>Genre:</strong> ${categories}</p>` : ''}
+        <button onclick="addBook('${book.id}', '${escapeHtml(book.title)}', '${escapeHtml(authors)}', '${escapeHtml(book.publisher || '')}', '${escapeHtml(book.published_date || '')}', '${escapeHtml(book.description || '')}', ${book.page_count}, '${escapeHtml(categories || '')}', '${escapeHtml(book.image_url || '')}', '${escapeHtml(book.isbn || '')}')" class="btn btn-primary" style="width: 100%; font-size: 12px;">➕ Ajouter à ma bibliothèque</button>
+      `;
+      
+      booksList.appendChild(bookCard);
+    });
+    
+    document.getElementById('searchResults').style.display = 'block';
+  }
+  
+  function addBook(apiId, title, authors, publisher, publishedDate, description, pageCount, categories, imageUrl, isbn) {
+    if (!confirm(`Voulez-vous ajouter "${title}" à votre bibliothèque?`)) {
+      return;
+    }
+    
+    const formData = new FormData();
+    formData.append('api_id', apiId);
+    formData.append('title', title);
+    formData.append('authors', authors);
+    formData.append('publisher', publisher);
+    formData.append('published_date', publishedDate);
+    formData.append('description', description);
+    formData.append('page_count', pageCount);
+    formData.append('categories', categories);
+    formData.append('image_url', imageUrl);
+    formData.append('isbn', isbn);
+    
+    fetch('/books/add_from_api', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.text())
+    .then(data => {
+      alert('Livre ajouté avec succès!');
+      window.location.reload();
+    })
+    .catch(error => {
+      alert('Erreur lors de l\'ajout du livre');
+      console.error('Error:', error);
+    });
+  }
+  
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  
+  // Permettre la recherche avec Entrée
+  document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      searchBooks();
+    }
+  });
+</script>

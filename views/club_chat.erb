@@ -1,0 +1,72 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>💬 Chat - <%= @book_club.name %></h1>
+    <a href="/book_clubs/<%= @book_club.id %>" class="btn btn-secondary">← Retour au club</a>
+  </div>
+  
+  <!-- Zone de chat -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; max-height: 500px; overflow-y: auto;">
+    <% if @messages.any? %>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <% @messages.reverse.each do |message| %>
+          <div style="display: flex; gap: 10px; <%= message.user_id == current_user.id ? 'flex-direction: row-reverse;' : '' %>">
+            <div style="background: <%= message.user_id == current_user.id ? '#667eea' : 'white' %>; 
+                        color: <%= message.user_id == current_user.id ? 'white' : '#333' %>; 
+                        padding: 12px 16px; 
+                        border-radius: 12px; 
+                        max-width: 70%;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 5px;">
+                <%= message.user.username %>
+              </div>
+              <div style="margin-bottom: 5px;"><%= message.content %></div>
+              <div style="font-size: 11px; opacity: 0.7;">
+                <%= message.created_at.strftime('%H:%M - %d/%m/%Y') %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="text-align: center; color: #666; padding: 40px;">
+        Aucun	message pour le moment. Soyez le premier à parler!
+      </p>
+    <% end %>
+  </div>
+  
+  <!-- Formulaire d'envoi de message -->
+  <form method="POST" action="/book_clubs/<%= @book_club.id %>/chat">
+    <div style="display: flex; gap: 10px;">
+      <input type="text" 
+             name="content" 
+             placeholder="Écrivez votre message..." 
+             required 
+             style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
+      <button type="submit" class="btn btn-primary">Envoyer</button>
+    </div>
+  </form>
+  
+  <!-- Informations du club -->
+  <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #2196f3;">
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <div>
+        <strong>👥 Membres:</strong> <%= @book_club.members.count %>
+      </div>
+      <div>
+        <strong>📚 Livres lus:</strong> <%= @book_club.books.count %>
+      </div>
+      <div>
+        <strong>⭐ Niveau:</strong> <%= @book_club.club_level %> - <%= @book_club.club_level_title %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  Auto-scroll vers le bas du chat
+  document.addEventListener('DOMContentLoaded', function() {
+    const chatContainer = document.querySelector('.card > div:nth-child(2)');
+    if (chatContainer) {
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+  });
+</script>

@@ -1,0 +1,47 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;"><%= @category_icon %> Classement <%= @category_name %></h1>
+  
+  <div style="display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;">
+    <a href="/leaderboard/xp" class="btn <%= @category == 'xp' ? 'btn-primary' : 'btn-secondary' %>">⭐ XP Global</a>
+    <a href="/leaderboard/reading" class="btn <%= @category == 'reading' ? 'btn-primary' : 'btn-secondary' %>">📚 Lecture</a>
+    <a href="/leaderboard/quiz" class="btn <%= @category == 'quiz' ? 'btn-primary' : 'btn-secondary' %>">🎯 Quiz</a>
+    <a href="/leaderboard/social" class="btn <%= @category == 'social' ? 'btn-primary' : 'btn-secondary' %>">👥 Social</a>
+  </div>
+  
+  <div style="display: flex; flex-direction: column; gap: 15px;">
+    <% @users.each_with_index do |user, index| %>
+      <div style="background: <%= index == 0 ? 'linear-gradient(135deg, #ffd700 0%, #ffed4e 100%)' : index == 1 ? 'linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%)' : index == 2 ? 'linear-gradient(135deg, #cd7f32 0%, #e8a862 100%)' : '#f8f9fa' %>; padding: 20px; border-radius: 10px; display: flex; align-items: center; gap: 20px;">
+        <div style="font-size: 32px; font-weight: bold; width: 50px; text-align: center;">
+          <%= index + 1 %>
+        </div>
+        <div style="width: 50px; height: 50px; background: <%= index < 3 ? 'white' : '#667eea' %>; color: <%= index < 3 ? '#667eea' : 'white' %>; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          👤
+        </div>
+        <div style="flex: 1;">
+          <h4 style="margin: 0;"><%= user.username %></h4>
+          <p style="color: <%= index < 3 ? '#666' : '#666' %>; font-size: 14px; margin: 5px 0 0 0;">
+            Niveau <%= user.level %> - <%= user.level_title %>
+          </p>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 24px; font-weight: bold;">
+            <% case @category %>
+            <% when 'reading' %>
+              <%= user.user_books.where(status: 'read').count %> livres
+            <% when 'quiz' %>
+              <%= user.quiz_attempts.sum(:score) %> pts
+            <% when 'social' %>
+              <%= user.friends.count %> amis
+            <% when 'xp' %>
+              <%= user.xp %> XP
+            <% end %>
+          </span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="/quiz/leaderboard" class="btn btn-secondary">Retour au classement global</a>
+  </div>
+</div>

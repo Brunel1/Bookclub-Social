@@ -1,0 +1,34 @@
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <h1 style="margin-bottom: 20px;">💬 Créer une Discussion</h1>
+  
+  <form action="/genre_discussions" method="post">
+    <div class="form-group">
+      <label for="genre">Genre littéraire *</label>
+      <select id="genre" name="genre" required>
+        <option value="">Sélectionner un genre</option>
+        <option value="littéraire">Littéraire</option>
+        <option value="classique">Classique</option>
+        <option value="contemporain">Contemporain</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="science-fiction">Science-fiction</option>
+        <option value="policier">Policier</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="name">Nom de la discussion *</label>
+      <input type="text" id="name" name="name" required placeholder="Ex: Les classiques français">
+    </div>
+    
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" placeholder="Décrivez le sujet de la discussion..."></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Créer la discussion</button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="/genre_discussions" class="btn btn-secondary">Annuler</a>
+  </div>
+</div>

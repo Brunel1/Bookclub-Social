@@ -1,0 +1,109 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📅 Calendrier de lecture - <%= @book_club.name %></h1>
+  
+  <!-- Navigation par mois -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+    <a href="/book_clubs/<%= @book_club.id %>/calendar?month=<%= @month == 1 ? 12 : @month - 1 %>&year=<%= @month == 1 ? @year - 1 : @year %>" class="btn btn-secondary">← Mois précédent</a>
+    
+    <h2 style="margin: 0;">
+      <%= Date::MONTHNAMES[@month] %> <%= @year %>
+    </h2>
+    
+    <a href="/book_clubs/<%= @book_club.id %>/calendar?month=<%= @month == 12 ? 1 : @month + 1 %>&year=<%= @month == 12 ? @year + 1 : @year %>" class="btn btn-secondary">Mois suivant →</a>
+  </div>
+  
+  <!-- Calendrier visuel -->
+  <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: #ddd; border-radius: 10px; overflow: hidden; margin-bottom: 30px;">
+    <!-- En-têtes des jours -->
+    <% ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'].each do |day| %>
+      <div style="background: #667eea; color: white; padding: 10px; text-align: center; font-weight: 600;">
+        <%= day %>
+      </div>
+    <% end %>
+    
+    <!-- Jours du mois -->
+    <% first_day = Date.new(@year, @month, 1) %>
+    <% last_day = Date.new(@year, @month, -1) %>
+    <% start_day_of_week = first_day.wday %>
+    
+    <!-- Jours vides avant le premier jour -->
+    <% start_day_of_week.times do %>
+      <div style="background: white; padding: 20px; min-height: 100px;"></div>
+    <% end %>
+    
+    <!-- Jours du mois -->
+    <% (1..last_day.day).each do |day| %>
+      <% current_date = Date.new(@year, @month, day) %>
+      <% readings_for_day = @month_readings.select { |r| r.start_date <= current_date && (!r.end_date || r.end_date >= current_date) } %>
+      
+      <div style="background: white; padding: 10px; min-height: 100px; border: 1px solid #eee;">
+        <div style="font-weight: 600; margin-bottom: 5px; <%= current_date == Date.today ? 'color: #667eea; background: #f0f0f0; padding: 2px 8px; border-radius: 4px; display: inline-block;' : '' %>">
+          <%= day %>
+        </div>
+        
+        <% readings_for_day.each do |reading| %>
+          <div style="background: <%= reading.status == 'completed' ? '#10b981' : reading.status == 'active' ? '#f59e0b' : '#667eea' %>; color: white; padding: 5px; border-radius: 4px; font-size: 11px; margin-top: 5px; cursor: pointer;" onclick="window.location.href='/books/<%= reading.book.id %>'">
+            <%= reading.book.title[0..15] %>...
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Légende -->
+  <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 20px; height: 20px; background: #667eea; border-radius: 4px;"></div>
+      <span style="color: #666;">Planifié</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 20px; height: 20px; background: #f59e0b; border-radius: 4px;"></div>
+      <span style="color: #666;">En cours</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="width: 20px; height: 20px; background: #10b981; border-radius: 4px;"></div>
+      <span style="color: #666;">Terminé</span>
+    </div>
+  </div>
+  
+  <!-- Liste des lectures du mois -->
+  <h3 style="margin-bottom: 15px;">Lectures du mois</h3>
+  
+  <% if @month_readings.empty? %>
+    <p style="color: #666; text-align: center; padding: 40px;">Aucune lecture planifiée pour ce mois.</p>
+  <% else %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @month_readings.each do |reading| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid <%= reading.status == 'completed' ? '#10b981' : reading.status == 'active' ? '#f59e0b' : '#667eea' %>;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h4 style="margin: 0 0 5px 0;">
+                <%= reading.book.title %>
+              </h4>
+              <p style="color: #666; margin: 0;">
+                <%= reading.book.author %>
+              </p>
+              <p style="color: #666; font-size: 14px; margin-top: 5px;">
+                📅 <%= reading.start_date&.strftime('%d/%m/%Y') %>
+                <% if reading.end_date %>
+                  → <%= reading.end_date.strftime('%d/%m/%Y') %>
+                <% end %>
+              </p>
+            </div>
+            
+            <div style="text-align: right;">
+              <span style="padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: <%= reading.status == 'completed' ? '#10b981' : reading.status == 'active' ? '#f59e0b' : '#667eea' %>; color: white;">
+                <%= reading.status == 'completed' ? 'Terminé' : reading.status == 'active' ? 'En cours' : 'Planifié' %>
+              </span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <div style="display: flex; gap: 10px; margin-top: 30px;">
+    <a href="/book_clubs/<%= @book_club.id %>" class="btn btn-secondary">Retour au club</a>
+    <a href="/book_clubs/<%= @book_club.id %>/vote" class="btn btn-primary">Voter pour le prochain livre</a>
+  </div>
+</div>

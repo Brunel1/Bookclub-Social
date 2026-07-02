@@ -1,0 +1,83 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">🗳️ Vote pour le prochain livre - <%= @book_club.name %></h1>
+  
+  <p style="color: #666; margin-bottom: 30px;">Votez pour le livre que vous souhaitez lire en priorité. Le livre avec le plus de votes sera sélectionné!</p>
+  
+  <% if @suggestions.empty? %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666; margin-bottom: 20px;">Aucune suggestion en attente pour le moment.</p>
+      <a href="/book_clubs/<%= @book_club.id %>/suggestions" class="btn btn-primary">Suggérer un livre</a>
+    </div>
+  <% else %>
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <% @suggestions.each_with_index do |suggestion, index| %>
+        <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; border-left: 5px solid <%= index == 0 ? '#10b981' : '#667eea' %>; position: relative;">
+          <% if index == 0 %>
+            <div style="position: absolute; top: -10px; right: 20px; background: #10b981; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px; font-weight: 600;">
+              🏆 En tête
+            </div>
+          <% end %>
+          
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+            <div style="flex: 1;">
+              <h3 style="margin-bottom: 10px; font-size: 20px;">
+                <%= suggestion.book.title %>
+              </h3>
+              <p style="color: #666; margin-bottom: 10px;">
+                <strong>Par <%= suggestion.book.author %></strong>
+                <% if suggestion.book.genre %>
+                  - <%= suggestion.book.genre %>
+                <% end %>
+              </p>
+              
+              <% if suggestion.reason %>
+                <p style="color: #666; font-style: italic; margin-bottom: 15px;">
+                  "<%= suggestion.reason %>"
+                </p>
+              <% end %>
+              
+              <p style="color: #666; font-size: 14px;">
+                Suggéré par <strong><%= suggestion.user.username %></strong>
+              </p>
+            </div>
+            
+            <div style="text-align: center; min-width: 150px;">
+              <div style="font-size: 36px; font-weight: bold; color: #667eea; margin-bottom: 5px;">
+                <%= suggestion.suggestion_votes.where(vote_type: 'up').count %>
+              </div>
+              <div style="color: #666; font-size: 14px;">votes</div>
+              
+              <div style="margin-top: 15px;">
+                <form method="POST" action="/suggestions/<%= suggestion.id %>/vote">
+                  <input type="hidden" name="vote_type" value="up">
+                  <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                    👍 Voter
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Barre de progression des votes -->
+          <% total_votes = @suggestions.sum { |s| s.suggestion_votes.where(vote_type: 'up').count } %>
+          <% suggestion_votes = suggestion.suggestion_votes.where(vote_type: 'up').count %>
+          <% percentage = total_votes > 0 ? (suggestion_votes.to_f / total_votes * 100).round : 0 %>
+          
+          <div style="margin-top: 20px;">
+            <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
+              <div style="background: <%= index == 0 ? '#10b981' : '#667eea' %>; height: 100%; width: <%= percentage %>%; transition: width 0.3s;"></div>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #666; margin-top: 5px;">
+              <%= percentage %>% des votes
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <div style="display: flex; gap: 10px; margin-top: 30px;">
+    <a href="/book_clubs/<%= @book_club.id %>/suggestions" class="btn btn-secondary">Voir toutes les suggestions</a>
+    <a href="/book_clubs/<%= @book_club.id %>" class="btn btn-secondary">Retour au club</a>
+  </div>
+</div>

@@ -1,0 +1,128 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">⚔️ Défis entre amis</h1>
+  
+  <!-- Formulaire pour créer un nouveau défi -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">🎯 Lancer un nouveau défi</h3>
+    
+    <form method="POST" action="/challenges">
+      <div class="form-group">
+        <label for="challenged_id">Ami à défier</label>
+        <select id="challenged_id" name="challenged_id" required>
+          <option value="">Sélectionner un ami</option>
+          <% current_user.friends.each do |friend| %>
+            <option value="<%= friend.id %>"><%= friend.username %></option>
+          <% end %>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="title">Titre du défi</label>
+        <input type="text" id="title" name="title" placeholder="Ex: Qui lira le plus de livres ce mois?" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" placeholder="Décrivez les règles du défi..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="target_books">Objectif (nombre de livres)</label>
+        <input type="number" id="target_books" name="target_books" min="1" value="5" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="end_date">Date de fin</label>
+        <input type="date" id="end_date" name="end_date" required>
+      </div>
+      
+      <button type="submit" class="btn btn-primary">🚀 Lancer le défi</button>
+    </form>
+  </div>
+  
+  <!-- Défis reçus -->
+  <div style="margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📬 Défis reçus</h3>
+    
+    <% if @received_challenges.any? %>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <% @received_challenges.each do |challenge| %>
+          <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; border-left: 4px solid #2196f3;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+              <div>
+                <h4 style="margin: 0;"><%= challenge.title %></h4>
+                <p style="color: #666; font-size: 14px; margin: 5px 0;">Défié par <%= challenge.challenger.username %></p>
+              </div>
+              <span style="background: <%= challenge.status == 'pending' ? '#ff9800' : '#4caf50' %>; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px;">
+                <%= challenge.status == 'pending' ? 'En attente' : challenge.status.capitalize %>
+              </span>
+            </div>
+            
+            <% if challenge.description %>
+              <p style="margin-bottom: 10px;"><%= challenge.description %></p>
+            <% end %>
+            
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 14px;">📚 Objectif: <%= challenge.target_books %> livres</span>
+              <span style="font-size: 14px;">📅 Fin: <%= challenge.end_date.strftime('%d/%m/%Y') %></span>
+            </div>
+            
+            <% if challenge.status == 'pending' %>
+              <div style="display: flex; gap: 10px;">
+                <form method="POST" action="/challenges/<%= challenge.id %>/accept">
+                  <button type="submit" class="btn btn-primary">✓ Accepter</button>
+                </form>
+                <form method="POST" action="/challenges/<%= challenge.id %>/decline">
+                  <button type="submit" class="btn btn-secondary">✗ Refuser</button>
+                </form>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Vous n'avez pas reçu de défis pour le moment.</p>
+    <% end %>
+  </div>
+  
+  <!-- Défis envoyés -->
+  <div style="margin-bottom: 30px;">
+    <h3 style="margin-bottom: 15px;">📤 Défis envoyés</h3>
+    
+    <% if @sent_challenges.any? %>
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <% @sent_challenges.each do |challenge| %>
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+              <div>
+                <h4 style="margin: 0;"><%= challenge.title %></h4>
+                <p style="color: #666; font-size: 14px; margin: 5px 0;">Défi à <%= challenge.challenged.username %></p>
+              </div>
+              <span style="background: <%= 
+                case challenge.status
+                when 'pending' then '#ff9800'
+                when 'accepted' then '#4caf50'
+                when 'declined' then '#f44336'
+                when 'completed' then '#2196f3'
+                else '#9e9e9e'
+                end %>; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px;">
+                <%= challenge.status.capitalize %>
+              </span>
+            </div>
+            
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span style="font-size: 14px;">📚 Objectif: <%= challenge.target_books %> livres</span>
+              <span style="font-size: 14px;">📅 Fin: <%= challenge.end_date.strftime('%d/%m/%Y') %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: #666;">Vous n'avez envoyé aucun défi pour le moment.</p>
+    <% end %>
+  </div>
+  
+  <div style="margin-top: 30px;">
+    <a href="/dashboard" class="btn btn-secondary">← Retour au dashboard</a>
+  </div>
+</div>

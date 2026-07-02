@@ -1,0 +1,145 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>📖 Mode lecture - <%= @book.title %></h1>
+    <a href="/books/<%= @book.id %>" class="btn btn-secondary">← Retour</a>
+  </div>
+  
+  <!-- Options de personnalisation -->
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 15px;">⚙️ Paramètres de lecture</h3>
+    
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 200px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Police</label>
+        <select id="fontFamily" onchange="updateReadingSettings()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="'Helvetica Neue', sans-serif">Helvetica</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="'Courier New', monospace">Courier New</option>
+        </select>
+      </div>
+      
+      <div style="flex: 1; min-width: 200px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Taille: <span id="fontSizeValue">18</span>px</label>
+        <input type="range" id="fontSize" min="14" max="28" value="18" onchange="updateReadingSettings()" oninput="document.getElementById('fontSizeValue').textContent = this.value" style="width: 100%;">
+      </div>
+      
+      <div style="flex: 1; min-width: 200px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Thème</label>
+        <select id="readingTheme" onchange="updateReadingSettings()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <option value="light">Clair</option>
+          <option value="sepia">Sépia</option>
+          <option value="dark">Sombre</option>
+        </select>
+      </div>
+      
+      <div style="flex: 1; min-width: 200px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Interligne: <span id="lineHeightValue">1.6</span></label>
+        <input type="range" id="lineHeight" min="1.2" max="2.4" step="0.1" value="1.6" onchange="updateReadingSettings()" oninput="document.getElementById('lineHeightValue').textContent = this.value" style="width: 100%;">
+      </div>
+    </div>
+  </div>
+  
+  <!-- Zone de lecture -->
+  <div id="readingContent" style="padding: 40px; border-radius: 10px; min-height: 500px; transition: all 0.3s ease;">
+    <h2 style="margin-bottom: 20px;"><%= @book.title %></h2>
+    <h3 style="color: #666; margin-bottom: 30px;"><%= @book.author %></h3>
+    
+    <% if @book.synopsis %>
+      <div style="line-height: 1.6;">
+        <%= @book.synopsis %>
+      </div>
+    <% else %>
+      <div style="line-height: 1.6;">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        <p style="margin-top: 20px;">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        <p style="margin-top: 20px;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Contrôles de navigation -->
+  <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+    <button class="btn btn-secondary" onclick="previousPage()">← Page précédente</button>
+    <span style="align-self: center; color: #666;">Page <span id="currentPage">1</span></span>
+    <button class="btn btn-secondary" onclick="nextPage()">Page suivante →</button>
+  </div>
+</div>
+
+<style>
+  #readingContent.light {
+    background: white;
+    color: #333;
+  }
+  
+  #readingContent.sepia {
+    background: #f4ecd8;
+    color: #5b4636;
+  }
+  
+  #readingContent.dark {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+</style>
+
+<script>
+  let currentPage = 1;
+  
+  function updateReadingSettings() {
+    const content = document.getElementById('readingContent');
+    const fontFamily = document.getElementById('fontFamily').value;
+    const fontSize = document.getElementById('fontSize').value;
+    const theme = document.getElementById('readingTheme').value;
+    const lineHeight = document.getElementById('lineHeight').value;
+    
+    content.style.fontFamily = fontFamily;
+    content.style.fontSize = fontSize + 'px';
+    content.style.lineHeight = lineHeight;
+    
+    // Supprimer toutes les classes de thème
+    content.classList.remove('light', 'sepia', 'dark');
+    content.classList.add(theme);
+    
+    // Sauvegarder les préférences
+    localStorage.setItem('readingSettings', JSON.stringify({
+      fontFamily,
+      fontSize,
+      theme,
+      lineHeight
+    }));
+  }
+  
+  function loadSettings() {
+    const saved = localStorage.getItem('readingSettings');
+    if (saved) {
+      const settings = JSON.parse(saved);
+      document.getElementById('fontFamily').value = settings.fontFamily;
+      document.getElementById('fontSize').value = settings.fontSize;
+      document.getElementById('fontSizeValue').textContent = settings.fontSize;
+      document.getElementById('readingTheme').value = settings.theme;
+      document.getElementById('lineHeight').value = settings.lineHeight;
+      document.getElementById('lineHeightValue').textContent = settings.lineHeight;
+      updateReadingSettings();
+    } else {
+      updateReadingSettings();
+    }
+  }
+  
+  function nextPage() {
+    currentPage++;
+    document.getElementById('currentPage').textContent = currentPage;
+  }
+  
+  function previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      document.getElementById('currentPage').textContent = currentPage;
+    }
+  }
+  
+  // Charger les paramètres au démarrage
+  document.addEventListener('DOMContentLoaded', loadSettings);
+</script>

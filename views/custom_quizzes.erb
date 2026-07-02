@@ -1,0 +1,51 @@
+<div class="card">
+  <h1 style="margin-bottom: 20px;">📝 Quiz Personnalisés</h1>
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <p style="color: #666; margin: 0;">Créez vos propres quiz et partagez-les avec la communauté!</p>
+    <a href="/custom_quizzes/new" class="btn btn-primary">+ Créer un quiz</a>
+  </div>
+  
+  <% if @custom_quizzes.any? %>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+      <% @custom_quizzes.each do |quiz| %>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #667eea;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0;"><%= quiz.title %></h3>
+              <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
+                Par <%= quiz.user.username %>
+                <% if quiz.category %>
+                  • <%= quiz.category %>
+                <% end %>
+                • <%= quiz.custom_quiz_questions.count %> questions
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <% if quiz.is_public %>
+                <span class="badge" style="background: #28a745;">Public</span>
+              <% else %>
+                <span class="badge" style="background: #ffc107;">Privé</span>
+              <% end %>
+            </div>
+          </div>
+          
+          <% if quiz.description %>
+            <p style="color: #666; margin-bottom: 10px;"><%= quiz.description %></p>
+          <% end %>
+          
+          <div style="display: flex; gap: 10px;">
+            <% if quiz.user_id == current_user.id %>
+              <a href="/custom_quizzes/<%= quiz.id %>/edit" class="btn btn-secondary" style="padding: 5px 15px; font-size: 14px;">Éditer</a>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+      <p style="color: #666; margin-bottom: 20px;">Aucun quiz personnalisé disponible.</p>
+      <a href="/custom_quizzes/new" class="btn btn-primary">Créez votre premier quiz!</a>
+    </div>
+  <% end %>
+</div>
